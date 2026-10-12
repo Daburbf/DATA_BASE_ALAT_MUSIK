@@ -1,5 +1,4 @@
---auth
-CREATE OR REPLACE PROCEDURE sp_hapus_pelanggan(
+﻿CREATE OR REPLACE PROCEDURE sp_hapus_pelanggan(
     p_pelanggan_id INT,
     p_akun_id INT,
     p_role VARCHAR
@@ -10,7 +9,6 @@ SET search_path = public, pg_temp
 AS $$
 BEGIN
     IF p_role = 'pelanggan' THEN
-        --auth
         IF p_pelanggan_id <> p_akun_id THEN
             RAISE EXCEPTION 'Anda hanya dapat menghapus akun milik sendiri' USING ERRCODE = 'TM403';
         END IF;

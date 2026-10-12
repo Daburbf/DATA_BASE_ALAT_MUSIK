@@ -1,5 +1,4 @@
---pembelian
-CREATE OR REPLACE FUNCTION fn_registrasi_pelanggan(
+﻿CREATE OR REPLACE FUNCTION fn_registrasi_pelanggan(
     p_nama VARCHAR,
     p_email VARCHAR,
     p_password_hash VARCHAR,

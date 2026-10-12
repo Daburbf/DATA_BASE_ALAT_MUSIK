@@ -1,55 +1,59 @@
-import { pool } from "@config/db";
+﻿import { pool } from "@config/db";
 import type { AlatDto, DaftarAlat, KatalogAlat } from "@models/alat.model";
+import { sqlDecimal, sqlInt, sqlString } from "@utils/sql-literal";
 
 export async function findKatalogAlat(kategoriId?: number): Promise<KatalogAlat[]> {
-  if (kategoriId !== undefined) {
-    const res = await pool.query<KatalogAlat>(
-      "SELECT * FROM v_katalog_alat WHERE kategori_id = $1",
-      [kategoriId]
-    );
-    return res.rows;
-  }
-
-  const res = await pool.query<KatalogAlat>("SELECT * FROM v_katalog_alat");
+  const res = await pool.query<KatalogAlat>("SELECT * FROM fn_katalog_alat($1)", [
+    kategoriId ?? null,
+  ]);
   return res.rows;
 }
 
 export async function findAlatById(id: number): Promise<KatalogAlat | null> {
-  const res = await pool.query<KatalogAlat>("SELECT * FROM v_katalog_alat WHERE alat_id = $1", [id]);
+  const res = await pool.query<KatalogAlat>("SELECT * FROM fn_detail_alat($1)", [id]);
   return res.rows[0] ?? null;
 }
 
-//alat
 export async function findDaftarAlat(kategoriId?: number): Promise<DaftarAlat[]> {
-  if (kategoriId !== undefined) {
-    const res = await pool.query<DaftarAlat>(
-      "SELECT * FROM v_daftar_alat WHERE kategori_id = $1",
-      [kategoriId]
-    );
-    return res.rows;
-  }
-
-  const res = await pool.query<DaftarAlat>("SELECT * FROM v_daftar_alat");
+  const res = await pool.query<DaftarAlat>("SELECT * FROM fn_daftar_alat($1)", [
+    kategoriId ?? null,
+  ]);
   return res.rows;
 }
 
 export async function insertAlat(data: AlatDto): Promise<number> {
-  const res = await pool.query<{ id: number }>(
-    "INSERT INTO alat_musik (kategori_id, nama_alat, deskripsi, harga) VALUES ($1, $2, $3, $4) RETURNING id",
-    [data.kategori_id ?? null, data.nama_alat.trim(), data.deskripsi || null, data.harga]
+  const res = await pool.query<{ p_id: number }>(
+    `CALL sp_tambah_alat(${sqlInt(data.kategori_id ?? null)}, ${sqlString(data.nama_alat.trim())}, ${sqlString(data.deskripsi || null)}, ${sqlDecimal(data.harga)}, NULL)`
   );
-  return res.rows[0]!.id;
+  const id = (res.rows[0] as ({ p_id: number } | undefined))?.p_id;
+  if (id === undefined || id === null) {
+    throw new Error("Tambah alat musik gagal: database tidak mengembalikan id");
+  }
+  return id;
 }
 
 export async function updateAlatById(id: number, data: AlatDto): Promise<boolean> {
-  const res = await pool.query(
-    "UPDATE alat_musik SET kategori_id = $1, nama_alat = $2, deskripsi = $3, harga = $4 WHERE id = $5",
-    [data.kategori_id ?? null, data.nama_alat.trim(), data.deskripsi || null, data.harga, id]
-  );
-  return (res.rowCount ?? 0) > 0;
+  try {
+    await pool.query(
+      `CALL sp_ubah_alat(${sqlInt(id)}, ${sqlInt(data.kategori_id ?? null)}, ${sqlString(data.nama_alat.trim())}, ${sqlString(data.deskripsi || null)}, ${sqlDecimal(data.harga)})`
+    );
+    return true;
+  } catch (err: unknown) {
+    if (typeof err === "object" && err !== null && "code" in err && err.code === "TM404") {
+      return false;
+    }
+    throw err;
+  }
 }
 
 export async function deleteAlatById(id: number): Promise<boolean> {
-  const res = await pool.query("DELETE FROM alat_musik WHERE id = $1", [id]);
-  return (res.rowCount ?? 0) > 0;
+  try {
+    await pool.query(`CALL sp_hapus_alat(${sqlInt(id)})`);
+    return true;
+  } catch (err: unknown) {
+    if (typeof err === "object" && err !== null && "code" in err && err.code === "TM404") {
+      return false;
+    }
+    throw err;
+  }
 }

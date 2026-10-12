@@ -1,4 +1,4 @@
-import type {
+﻿import type {
   AlatTerlaris,
   LaporanPenjualanBulanan,
   LogAktivitas,
@@ -22,7 +22,6 @@ export async function getLogAktivitas(): Promise<LogAktivitas[]> {
   return await laporanRepo.findLogAktivitas();
 }
 
-//laporan
 export async function getPendapatanPerKategori(): Promise<PendapatanPerKategori[]> {
   return await laporanRepo.findPendapatanPerKategori();
 }
@@ -36,4 +35,12 @@ export async function getSemuaLogAktivitas(
   limit?: number
 ): Promise<LogAktivitas[]> {
   return await laporanRepo.findSemuaLogAktivitas(sumber, limit);
+}
+
+export async function addLog(sumber: string, keterangan: string): Promise<void> {
+  return await laporanRepo.tambahLog(sumber, keterangan);
+}
+
+export async function removeOldLogs(hari: number): Promise<void> {
+  return await laporanRepo.hapusLogLama(hari);
 }

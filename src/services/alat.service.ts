@@ -1,4 +1,4 @@
-import type { AlatDto, DaftarAlat, KatalogAlat } from "@models/alat.model";
+﻿import type { AlatDto, DaftarAlat, KatalogAlat } from "@models/alat.model";
 import * as alatRepo from "@repositories/alat.repository";
 import { AppError } from "@utils/app-error";
 
@@ -16,7 +16,6 @@ export async function getDetailAlat(id: number): Promise<KatalogAlat> {
   return alat;
 }
 
-//alat
 export async function getDaftarAlat(kategoriId?: number): Promise<DaftarAlat[]> {
   return await alatRepo.findDaftarAlat(kategoriId);
 }

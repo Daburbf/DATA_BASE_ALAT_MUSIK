@@ -1,8 +1,7 @@
-import { Pool, types } from "pg";
+﻿import { Pool, types } from "pg";
 import type { PoolClient } from "pg";
 import { requireEnv } from "@config/env";
 
-//config
 types.setTypeParser(types.builtins.NUMERIC, (value) => Number(value));
 
 export const pool = new Pool({

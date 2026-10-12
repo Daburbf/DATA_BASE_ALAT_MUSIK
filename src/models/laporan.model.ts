@@ -1,4 +1,4 @@
-export interface LaporanPenjualanBulanan {
+﻿export interface LaporanPenjualanBulanan {
   total_transaksi: number;
   total_item_terjual: number;
   total_pendapatan: number;
@@ -18,7 +18,6 @@ export interface LogAktivitas {
   created_at: Date;
 }
 
-//laporan
 export interface PendapatanPerKategori {
   kategori_id: number;
   nama_kategori: string;
@@ -27,7 +26,6 @@ export interface PendapatanPerKategori {
   total_pendapatan: number;
 }
 
-//laporan
 export interface PenjualanPerBulan {
   tahun: number;
   bulan: number;

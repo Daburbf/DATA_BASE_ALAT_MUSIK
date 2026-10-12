@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION fn_hitung_subtotal(p_harga DECIMAL, p_jumlah INT)
+﻿CREATE OR REPLACE FUNCTION fn_hitung_subtotal(p_harga DECIMAL, p_jumlah INT)
 RETURNS DECIMAL LANGUAGE plpgsql IMMUTABLE AS $$
 BEGIN
     RETURN p_harga * p_jumlah;
@@ -32,7 +32,6 @@ BEGIN
     INSERT INTO pembelian (pelanggan_id) VALUES (p_pelanggan_id)
     RETURNING id INTO p_pembelian_id;
 
-    --pembelian
     FOR item IN
         SELECT (value->>'alat_id')::INT AS a_id,
                SUM((value->>'jumlah')::INT)::INT AS qty

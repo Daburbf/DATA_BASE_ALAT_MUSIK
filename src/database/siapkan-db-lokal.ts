@@ -1,5 +1,4 @@
-//database
-import { spawnSync } from "child_process";
+﻿import { spawnSync } from "child_process";
 import { createInterface } from "readline";
 import { existsSync, readdirSync } from "fs";
 import path from "path";
@@ -41,7 +40,6 @@ function findPsql(): string {
         "lalu jalankan lagi script ini."
     );
   }
-  //database
   candidates.sort().reverse();
   return candidates[0] as string;
 }
@@ -54,12 +52,10 @@ function askHidden(question: string): Promise<string> {
       const s = ch.toString();
       if (s === "\r" || s === "\n") process.stdout.write("\n");
     };
-    //database
     if (stdin.isTTY) {
       try {
         (stdin as unknown as { setRawMode: (m: boolean) => void }).setRawMode(true);
       } catch {
-        //database
       }
     }
     stdin.on("data", onData);
@@ -69,7 +65,6 @@ function askHidden(question: string): Promise<string> {
         try {
           (stdin as unknown as { setRawMode: (m: boolean) => void }).setRawMode(false);
         } catch {
-          //database
         }
       }
       rl.close();
@@ -78,7 +73,6 @@ function askHidden(question: string): Promise<string> {
   });
 }
 
-//database
 function psqlAsSuperuser(psql: string, superPassword: string, db: string, sql: string): boolean {
   const r = spawnSync(psql, ["-h", DB_HOST, "-p", String(DB_PORT), "-U", "postgres", "-d", db, "-v", "ON_ERROR_STOP=1", "-c", sql], {
     encoding: "utf-8",
@@ -117,36 +111,36 @@ async function main(): Promise<void> {
   const superPassword = await askHidden("Password superuser postgres lokal (tidak ditampilkan): ");
   if (!superPassword) fail("Password superuser wajib diisi.");
 
-  //database
   console.log("[db:setup] (1/5) cek koneksi superuser...");
   if (!psqlAsSuperuser(psql, superPassword, "postgres", "SELECT 1;")) {
     fail('Login superuser "postgres" gagal. Cek lagi password yang dimasukkan saat install PostgreSQL.');
   }
 
-  //database
   console.log("[db:setup] (2/5) siapkan role aplikasi...");
   const mkRole = `DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = ${escapeLiteral(DB_USER)}) THEN ` +
     `CREATE ROLE ${escapeIdent(DB_USER)} LOGIN PASSWORD ${escapeLiteral(DB_PASSWORD)}; ` +
     `ELSE ALTER ROLE ${escapeIdent(DB_USER)} LOGIN PASSWORD ${escapeLiteral(DB_PASSWORD)}; END IF; END $$;`;
   if (!psqlAsSuperuser(psql, superPassword, "postgres", mkRole)) fail("Gagal membuat role aplikasi.");
 
-  //database
   console.log("[db:setup] (3/5) siapkan database...");
-  const mkDb =
-    `SELECT 'CREATE DATABASE ${escapeIdent(DB_NAME)} OWNER ${escapeIdent(DB_USER)}' ` +
-    `WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = ${escapeLiteral(DB_NAME)})\\gexec`;
-  if (!psqlAsSuperuser(psql, superPassword, "postgres", mkDb)) fail("Gagal membuat database.");
+  const cekDb = `SELECT 1 FROM pg_database WHERE datname = ${escapeLiteral(DB_NAME)}`;
+  const cekHasil = spawnSync(psql, ["-h", DB_HOST, "-p", String(DB_PORT), "-U", "postgres", "-d", "postgres", "-tA", "-c", cekDb], {
+    encoding: "utf-8",
+    env: { ...process.env, PGPASSWORD: superPassword },
+  });
+  if (cekHasil.status !== 0) fail("Gagal mengecek database.");
+  if (!cekHasil.stdout.trim()) {
+    if (!psqlAsSuperuser(psql, superPassword, "postgres", `CREATE DATABASE ${escapeIdent(DB_NAME)} OWNER ${escapeIdent(DB_USER)};`)) fail("Gagal membuat database.");
+  }
   if (!psqlAsSuperuser(psql, superPassword, "postgres", `ALTER DATABASE ${escapeIdent(DB_NAME)} OWNER TO ${escapeIdent(DB_USER)};`)) {
     fail("Gagal set owner database.");
   }
 
-  //database
   console.log("[db:setup] (4/5) aktifkan ekstensi pgcrypto...");
   if (!psqlAsSuperuser(psql, superPassword, DB_NAME, `CREATE EXTENSION IF NOT EXISTS pgcrypto;`)) {
     fail("Gagal mengaktifkan pgcrypto.");
   }
 
-  //database
   console.log("[db:setup] (5/5) jalankan migrasi (npm run migrate)...");
   const migrate = spawnSync("npm", ["run", "migrate"], { shell: true, stdio: "inherit" });
   if (migrate.status !== 0) fail("Migrasi gagal — lihat log di atas.");

@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+﻿import type { Request, Response } from "express";
 import * as stokService from "@services/stok.service";
 import { handleError, isPositiveInt, parseId } from "@utils/http";
 
@@ -13,7 +13,6 @@ export async function getStok(_req: Request, res: Response): Promise<Response> {
   }
 }
 
-//stok
 export async function getRingkasanStok(_req: Request, res: Response): Promise<Response> {
   try {
     const data = await stokService.getRingkasanStok();
@@ -66,6 +65,24 @@ export async function tambahStokBatch(req: Request, res: Response): Promise<Resp
       req.user!.id
     );
     return res.status(200).json({ success: true, message: "Stok semua item berhasil ditambahkan" });
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function kurangiStok(req: Request, res: Response): Promise<Response> {
+  try {
+    const { alat_id, jumlah } = req.body ?? {};
+
+    if (!isPositiveInt(alat_id)) {
+      return res.status(400).json({ success: false, message: "alat_id wajib berupa angka bulat positif" });
+    }
+    if (!isPositiveInt(jumlah)) {
+      return res.status(400).json({ success: false, message: "jumlah wajib berupa angka bulat lebih dari 0" });
+    }
+
+    await stokService.reduceStok({ alat_id, jumlah }, req.user!.id);
+    return res.status(200).json({ success: true, message: "Stok berhasil dikurangi" });
   } catch (err) {
     return handleError(res, err);
   }

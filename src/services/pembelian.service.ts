@@ -1,4 +1,4 @@
-import type { Role } from "@models/auth.model";
+﻿import type { Role } from "@models/auth.model";
 import type {
   CheckoutItemDto,
   CheckoutResult,
@@ -24,7 +24,6 @@ export async function getRiwayat(akunId: number, role: Role): Promise<RiwayatPem
   return await pembelianRepo.findRiwayatByPelanggan(akunId);
 }
 
-//pembelian
 export async function getDaftarPembelian(akunId: number, role: Role): Promise<DaftarPembelian[]> {
   if (role === "admin") {
     return await pembelianRepo.findDaftarPembelian();
@@ -33,7 +32,6 @@ export async function getDaftarPembelian(akunId: number, role: Role): Promise<Da
   return await pembelianRepo.findDaftarPembelian(akunId);
 }
 
-//pembelian
 export async function getDetailPembelian(
   akunId: number,
   role: Role,
@@ -53,4 +51,12 @@ export async function changeStatus(
   role: Role
 ): Promise<void> {
   return await pembelianRepo.ubahStatusPembelian(pembelianId, status, akunId, role);
+}
+
+export async function removePembelian(
+  pembelianId: number,
+  akunId: number,
+  role: Role
+): Promise<void> {
+  return await pembelianRepo.hapusPembelian(pembelianId, akunId, role);
 }

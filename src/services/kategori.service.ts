@@ -1,4 +1,4 @@
-import type { DaftarKategori, Kategori, KategoriDto } from "@models/kategori.model";
+﻿import type { DaftarKategori, Kategori, KategoriDto } from "@models/kategori.model";
 import * as kategoriRepo from "@repositories/kategori.repository";
 import { AppError } from "@utils/app-error";
 
@@ -6,7 +6,6 @@ export async function getAllKategori(): Promise<Kategori[]> {
   return await kategoriRepo.findAllKategori();
 }
 
-//kategori
 export async function getDaftarKategori(): Promise<DaftarKategori[]> {
   return await kategoriRepo.findDaftarKategori();
 }

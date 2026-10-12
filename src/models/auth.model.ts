@@ -1,4 +1,4 @@
-
+﻿
 export type Role = "admin" | "pelanggan";
 
 export interface AuthUser {
@@ -36,7 +36,6 @@ export interface LoginResult {
   };
 }
 
-//auth
 export interface DaftarAdmin {
   admin_id: number;
   nama: string;
@@ -44,7 +43,6 @@ export interface DaftarAdmin {
   created_at: Date;
 }
 
-//auth
 export interface DaftarPelanggan {
   pelanggan_id: number;
   nama: string;

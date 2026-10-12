@@ -1,4 +1,4 @@
-export type StatusPembelian = "pending" | "diproses" | "dikirim" | "selesai" | "dibatalkan";
+﻿export type StatusPembelian = "pending" | "diproses" | "dikirim" | "selesai" | "dibatalkan";
 
 export interface CheckoutItemDto {
   alat_id: number;
@@ -26,7 +26,6 @@ export interface RiwayatPembelian {
   }>;
 }
 
-//pembelian
 export interface DaftarPembelian {
   pembelian_id: number;
   pelanggan_id: number;
@@ -38,7 +37,6 @@ export interface DaftarPembelian {
   tanggal_pembelian: Date;
 }
 
-//pembelian
 export interface DetailPembelian {
   detail_id: number;
   pembelian_id: number;

@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW v_daftar_admin AS
+﻿CREATE OR REPLACE VIEW v_daftar_admin AS
 SELECT
     id AS admin_id,
     nama,
@@ -47,7 +47,6 @@ GROUP BY
 ORDER BY k.id DESC;
 
 
---alat
 CREATE OR REPLACE VIEW v_daftar_alat AS
 SELECT
     a.id AS alat_id,
@@ -65,7 +64,6 @@ LEFT JOIN stok s ON s.alat_id = a.id
 ORDER BY a.id DESC;
 
 
---stok
 CREATE OR REPLACE VIEW v_ringkasan_stok AS
 SELECT
     COUNT(*)::INT AS total_alat,
@@ -75,7 +73,6 @@ SELECT
 FROM stok;
 
 
---pembelian
 CREATE OR REPLACE VIEW v_daftar_pembelian AS
 SELECT
     p.id AS pembelian_id,
@@ -99,7 +96,6 @@ GROUP BY
     p.created_at
 ORDER BY p.id DESC;
 
---pembelian
 CREATE OR REPLACE VIEW v_detail_pembelian AS
 SELECT
     d.id AS detail_id,
@@ -122,7 +118,6 @@ LEFT JOIN kategori k ON a.kategori_id = k.id
 ORDER BY d.id DESC;
 
 
---laporan
 CREATE OR REPLACE VIEW v_pendapatan_per_kategori AS
 SELECT
     k.id AS kategori_id,
@@ -139,7 +134,6 @@ GROUP BY
     k.nama_kategori
 ORDER BY total_pendapatan DESC;
 
---laporan
 CREATE OR REPLACE VIEW v_penjualan_per_bulan AS
 SELECT
     EXTRACT(YEAR FROM p.created_at)::INT AS tahun,
@@ -153,7 +147,6 @@ WHERE p.status = 'selesai'
 GROUP BY 1, 2
 ORDER BY 1 DESC, 2 DESC;
 
---laporan
 CREATE OR REPLACE VIEW v_log_aktivitas AS
 SELECT
     id AS log_id,
@@ -164,7 +157,6 @@ FROM log_aktivitas
 ORDER BY id DESC;
 
 
---laporan
 GRANT SELECT ON v_daftar_admin TO admin_role;
 GRANT SELECT ON v_ringkasan_stok TO admin_role;
 GRANT SELECT ON v_log_aktivitas TO admin_role;

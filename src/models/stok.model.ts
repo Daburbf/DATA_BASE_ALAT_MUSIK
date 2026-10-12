@@ -1,4 +1,4 @@
-export interface TambahStokDto {
+﻿export interface TambahStokDto {
   alat_id: number;
   jumlah: number;
 }
@@ -12,7 +12,6 @@ export interface StokAlat {
   updated_at: Date;
 }
 
-//stok
 export interface RingkasanStok {
   total_alat: number;
   total_unit: number;

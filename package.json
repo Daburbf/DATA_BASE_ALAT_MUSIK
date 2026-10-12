@@ -8,10 +8,11 @@
     "start": "tsx src/index.ts",
     "dev:bun": "bun --watch src/index.ts",
     "start:bun": "bun src/index.ts",
-    "migrate": "tsx src/database/migrate.ts",
-    "migrate:bun": "bun run src/database/migrate.ts",
-    "db:setup": "tsx src/database/setup-local.ts",
-    "db:ping": "tsx src/database/ping.ts",
+    "migrate": "tsx src/database/jalankan-migrasi.ts",
+    "migrate:bun": "bun run src/database/jalankan-migrasi.ts",
+    "db:setup": "tsx src/database/siapkan-db-lokal.ts",
+    "db:ping": "tsx src/database/cek-koneksi.ts",
+    "verify:privileges": "tsx src/database/cek-hak-akses.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

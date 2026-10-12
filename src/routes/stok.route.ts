@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   getRingkasanStok,
   getStok,
+  kurangiStok,
   tambahStok,
   tambahStokBatch,
   ubahStok,
@@ -14,6 +15,7 @@ router.use(authenticate, requireRole("admin"));
 router.get("/", getStok);
 router.get("/ringkasan", getRingkasanStok);
 router.post("/", tambahStok);
+router.post("/kurangi", kurangiStok);
 router.post("/batch", tambahStokBatch);
 router.put("/:id", ubahStok);
 

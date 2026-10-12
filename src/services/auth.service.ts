@@ -1,4 +1,4 @@
-import bcrypt from "bcryptjs";
+﻿import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { jwtExpiresIn, jwtSecret } from "@config/jwt";
 import type {
@@ -42,11 +42,33 @@ export async function login(data: LoginDto): Promise<LoginResult> {
   };
 }
 
+export async function updatePelanggan(
+  id: number,
+  data: { nama: string; email: string; telepon?: string; alamat?: string },
+  akunId: number,
+  role: Role
+): Promise<void> {
+  await authRepo.updatePelanggan(id, data, akunId, role);
+}
+
+export async function createAdmin(data: RegisterDto): Promise<number> {
+  const passwordHash = await bcrypt.hash(data.password, 10);
+
+  return await authRepo.createAdmin({ nama: data.nama, email: data.email, passwordHash });
+}
+
+export async function updateAdmin(id: number, data: { nama: string; email: string }): Promise<void> {
+  await authRepo.updateAdmin(id, data);
+}
+
+export async function deleteAdmin(id: number): Promise<void> {
+  await authRepo.deleteAdmin(id);
+}
+
 export async function deletePelanggan(pelangganId: number, akunId: number, role: Role): Promise<void> {
   await authRepo.deletePelanggan(pelangganId, akunId, role);
 }
 
-//auth
 export async function getDaftarAdmin(): Promise<DaftarAdmin[]> {
   return await authRepo.findDaftarAdmin();
 }

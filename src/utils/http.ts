@@ -1,4 +1,4 @@
-import type { Response } from "express";
+﻿import type { Response } from "express";
 import { AppError } from "@utils/app-error";
 
 interface DatabaseErrorLike {
@@ -7,7 +7,6 @@ interface DatabaseErrorLike {
   detail?: string;
 }
 
-//utils
 const businessErrorStatus: Record<string, number> = {
   TM400: 400,
   TM403: 403,

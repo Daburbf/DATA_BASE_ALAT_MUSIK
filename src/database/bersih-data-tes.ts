@@ -1,4 +1,4 @@
-import "@config/env";
+﻿import "@config/env";
 import { pool } from "@config/db";
 
 async function main(): Promise<void> {
@@ -19,7 +19,6 @@ main().catch(async (err) => {
   try {
     await pool.end();
   } catch {
-    //database
   }
   process.exit(1);
 });

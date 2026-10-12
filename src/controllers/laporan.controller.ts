@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+﻿import type { Request, Response } from "express";
 import * as laporanService from "@services/laporan.service";
 import { handleError } from "@utils/http";
 
@@ -37,7 +37,6 @@ export async function getLogAktivitas(_req: Request, res: Response): Promise<Res
   }
 }
 
-//laporan
 export async function getPendapatanPerKategori(_req: Request, res: Response): Promise<Response> {
   try {
     const data = await laporanService.getPendapatanPerKategori();
@@ -47,7 +46,6 @@ export async function getPendapatanPerKategori(_req: Request, res: Response): Pr
   }
 }
 
-//laporan
 export async function getPenjualanPerBulan(req: Request, res: Response): Promise<Response> {
   try {
     let tahun: number | undefined;
@@ -67,7 +65,39 @@ export async function getPenjualanPerBulan(req: Request, res: Response): Promise
   }
 }
 
-//laporan
+export async function tambahLogAktivitas(req: Request, res: Response): Promise<Response> {
+  try {
+    const { sumber, keterangan } = req.body ?? {};
+
+    if (typeof sumber !== "string" || sumber.trim() === "") {
+      return res.status(400).json({ success: false, message: "sumber wajib diisi" });
+    }
+    if (typeof keterangan !== "string" || keterangan.trim() === "") {
+      return res.status(400).json({ success: false, message: "keterangan wajib diisi" });
+    }
+
+    await laporanService.addLog(sumber.trim(), keterangan.trim());
+    return res.status(201).json({ success: true, message: "Log berhasil ditambahkan" });
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function hapusLogLama(req: Request, res: Response): Promise<Response> {
+  try {
+    const hari = Number(req.query.hari ?? 90);
+
+    if (!Number.isInteger(hari) || hari < 1) {
+      return res.status(400).json({ success: false, message: "hari wajib berupa angka bulat minimal 1" });
+    }
+
+    await laporanService.removeOldLogs(hari);
+    return res.status(200).json({ success: true, message: `Log lebih lama dari ${hari} hari berhasil dihapus` });
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
 export async function getSemuaLogAktivitas(req: Request, res: Response): Promise<Response> {
   try {
     const { sumber, limit } = req.query;

@@ -1,4 +1,4 @@
-export interface AlatDto {
+﻿export interface AlatDto {
   kategori_id?: number | null;
   nama_alat: string;
   deskripsi?: string;
@@ -15,7 +15,6 @@ export interface KatalogAlat {
   jumlah_stok: number;
 }
 
-//alat
 export interface DaftarAlat extends KatalogAlat {
   stok_id: number | null;
   created_at: Date;

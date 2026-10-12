@@ -13,7 +13,13 @@ const migrationFiles = [
    "src/database/migrations/20261001_create_toko_privileges.sql",
    "src/database/migrations/20261002_fix_out_params.sql",
    "src/database/migrations/20261003_controller_views.sql",
-   "src/database/migrations/20261004_hapus_akun_pelanggan.sql"
+   "src/database/migrations/20261004_hapus_akun_pelanggan.sql",
+   "src/database/migrations/20261005_backend_fn_only.sql",
+   "src/database/migrations/20261006_procedure_transactions.sql",
+   "src/database/migrations/20261007_hapus_commit_procedure.sql",
+   "src/database/migrations/20261008_fix_checkout_param.sql",
+   "src/database/migrations/20261009_manual_transaction_procedures.sql",
+   "src/database/migrations/20261010_semua_procedure_manual_dan_view.sql"
 ];
 
 async function migrate() {

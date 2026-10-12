@@ -1,4 +1,4 @@
-export interface KategoriDto {
+﻿export interface KategoriDto {
   nama_kategori: string;
   deskripsi?: string;
 }
@@ -10,7 +10,6 @@ export interface Kategori {
   created_at: Date;
 }
 
-//kategori
 export interface DaftarKategori {
   id: number;
   nama_kategori: string;

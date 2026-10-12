@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+﻿import type { Request, Response } from "express";
 import * as kategoriService from "@services/kategori.service";
 import { handleError, isNonEmptyString, parseId } from "@utils/http";
 
@@ -11,7 +11,6 @@ export async function getKategori(_req: Request, res: Response): Promise<Respons
   }
 }
 
-//kategori
 export async function getDaftarKategori(_req: Request, res: Response): Promise<Response> {
   try {
     const data = await kategoriService.getDaftarKategori();

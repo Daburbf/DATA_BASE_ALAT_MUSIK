@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+﻿import type { Request, Response } from "express";
 import type { StatusPembelian } from "@models/pembelian.model";
 import * as pembelianService from "@services/pembelian.service";
 import { handleError, isPositiveInt, parseId } from "@utils/http";
@@ -45,7 +45,6 @@ export async function getRiwayatPembelian(req: Request, res: Response): Promise<
   }
 }
 
-//pembelian
 export async function getDaftarPembelian(req: Request, res: Response): Promise<Response> {
   try {
     const data = await pembelianService.getDaftarPembelian(req.user!.id, req.user!.role);
@@ -55,7 +54,6 @@ export async function getDaftarPembelian(req: Request, res: Response): Promise<R
   }
 }
 
-//pembelian
 export async function getDetailPembelian(req: Request, res: Response): Promise<Response> {
   try {
     let pembelianId: number | undefined;
@@ -74,6 +72,21 @@ export async function getDetailPembelian(req: Request, res: Response): Promise<R
       pembelianId
     );
     return res.status(200).json({ success: true, data });
+  } catch (err) {
+    return handleError(res, err);
+  }
+}
+
+export async function hapusPembelian(req: Request, res: Response): Promise<Response> {
+  try {
+    const pembelianId = parseId(req.params.id);
+
+    if (pembelianId === null) {
+      return res.status(400).json({ success: false, message: "ID pembelian tidak valid" });
+    }
+
+    await pembelianService.removePembelian(pembelianId, req.user!.id, req.user!.role);
+    return res.status(200).json({ success: true, message: "Pembelian berhasil dihapus" });
   } catch (err) {
     return handleError(res, err);
   }

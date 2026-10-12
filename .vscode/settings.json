@@ -4,7 +4,7 @@
   "files.associations": {
     "bun.lock": "jsonc"
   },
-  // Koneksi database untuk extension SQLTools (tanpa Docker).
+  // Koneksi database untuk extension SQLTools (ga pake docker).
   // Password diambil dari variabel environment agar tidak tersimpan di git.
   // Isi sekali di terminal VS Code:  $env:DB_PASSWORD="isi_password_db"
   "sqltools.connections": [
@@ -13,7 +13,7 @@
       "driver": "PostgreSQL",
       "previewLimit": 50,
       "server": "localhost",
-      "port": 5433,
+      "port": 5432,
       "database": "toko_alat_musik",
       "username": "toko_user",
       "password": "${env:DB_PASSWORD}",
