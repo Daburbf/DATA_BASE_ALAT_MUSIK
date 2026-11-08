@@ -1,55 +1,46 @@
-﻿
-export type Role = "admin" | "pelanggan";
+import { z } from "zod";
+import { publicUserSchema } from "./users.model";
 
-export interface AuthUser {
-  id: number;
-  role: Role;
-}
+export const registerSchema = z
+	.object({
+		name: z.string().optional(),
+		email: z
+			.string()
+			.trim()
+			.email("Invalid email address")
+			.min(1, "Email cannot be empty")
+			.max(255, "Email maximum length is 255 characters"),
 
-export interface RegisterDto {
-  nama: string;
-  email: string;
-  password: string;
-  telepon?: string;
-  alamat?: string;
-}
+		password: z
+			.string()
+			.min(6, "Password must be at least 6 characters")
+			.max(255, "Password maximum length is 255 characters"),
 
-export interface LoginDto {
-  email: string;
-  password: string;
-}
+		confirmPassword: z
+			.string()
+			.optional(),
+	})
+	.refine((data) => !data.confirmPassword || data.password === data.confirmPassword, {
+		message: "Passwords do not match",
+		path: ["confirmPassword"],
+	});
 
-export interface AkunLogin {
-  akun_id: number;
-  nama: string;
-  email: string;
-  password: string;
-  role: Role;
-}
+export const loginSchema = z.object({
+	email: z
+		.string()
+		.trim()
+		.email("Invalid email address")
+		.min(1, "Email cannot be empty")
+		.max(255, "Email maximum length is 255 characters"),
 
-export interface LoginResult {
-  token: string;
-  akun: {
-    id: number;
-    nama: string;
-    role: Role;
-  };
-}
+	password: z.string().min(1, "Password cannot be empty"),
+});
 
-export interface DaftarAdmin {
-  admin_id: number;
-  nama: string;
-  email: string;
-  created_at: Date;
-}
+export const loginResponseSchema = z.object({
+	user: publicUserSchema,
+	token: z.string(),
+});
 
-export interface DaftarPelanggan {
-  pelanggan_id: number;
-  nama: string;
-  email: string;
-  telepon: string | null;
-  alamat: string | null;
-  created_at: Date;
-  jumlah_pembelian: number;
-  total_belanja: number;
-}
+export type RegisterDto = z.infer<typeof registerSchema>;
+export type LoginDto = z.infer<typeof loginSchema>;
+export type LoginResponse = z.infer<typeof loginResponseSchema>;

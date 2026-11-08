@@ -1,39 +1,32 @@
+import { AppError } from "@app-types/app-error";
 import type { NextFunction, Request, Response } from "express";
-import jwt from "jsonwebtoken";
-import { jwtSecret } from "@config/jwt";
-import type { Role } from "@models/auth.model";
+import { jwtVerify } from "jose";
 
-export function authenticate(req: Request, res: Response, next: NextFunction) {
-  const header = req.headers.authorization;
+const secret = new TextEncoder().encode(process.env.JWT_SECRET || "dev_secret_key_minimum_32_characters_long_123");
 
-  if (!header || !header.startsWith("Bearer ")) {
-    return res.status(401).json({ success: false, message: "Token autentikasi tidak ditemukan" });
-  }
+export async function authenticate(req: Request, res: Response, next: NextFunction) {
+	try {
+		const authHeader = req.headers.authorization;
 
-  try {
-    const payload = jwt.verify(header.slice(7), jwtSecret);
+		if (!authHeader || !authHeader.startsWith("Bearer ")) {
+			return next(new AppError("Unauthorized: Missing or invalid token format", 401));
+		}
 
-    if (
-      typeof payload === "string" ||
-      typeof payload.id !== "number" ||
-      (payload.role !== "admin" && payload.role !== "pelanggan")
-    ) {
-      return res.status(401).json({ success: false, message: "Token tidak valid" });
-    }
+		const token = authHeader.split(" ")[1];
+		if (!token) {
+			return next(new AppError("Unauthorized: Missing token", 401));
+		}
 
-    req.user = { id: payload.id, role: payload.role };
-    return next();
-  } catch {
-    return res.status(401).json({ success: false, message: "Token tidak valid atau sudah kedaluwarsa" });
-  }
-}
+		const { payload } = await jwtVerify(token, secret);
 
-export function requireRole(...roles: Role[]) {
-  return (req: Request, res: Response, next: NextFunction) => {
-    if (!req.user || !roles.includes(req.user.role)) {
-      return res.status(403).json({ success: false, message: "Anda tidak memiliki akses ke resource ini" });
-    }
+		req.user = {
+			userId: payload.userId as number,
+			email: payload.email as string,
+			role: payload.role as string,
+		};
 
-    return next();
-  };
+		next();
+	} catch (error) {
+		next(new AppError("Unauthorized: Invalid or expired token", 401));
+	}
 }

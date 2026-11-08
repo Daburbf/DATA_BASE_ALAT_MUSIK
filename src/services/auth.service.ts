@@ -1,78 +1,55 @@
-﻿import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-import { jwtExpiresIn, jwtSecret } from "@config/jwt";
-import type {
-  DaftarAdmin,
-  DaftarPelanggan,
-  LoginDto,
-  LoginResult,
-  RegisterDto,
-  Role,
-} from "@models/auth.model";
-import * as authRepo from "@repositories/auth.repository";
-import { AppError } from "@utils/app-error";
+import type { LoginDto, LoginResponse, RegisterDto } from "@models/auth.model";
+import { UnauthorizedError } from "@app-types/app-error";
+import * as AuthRepository from "@repositories/auth.repository";
+import type { Request } from "express";
+import { SignJWT } from "jose";
 
-export async function registerPelanggan(data: RegisterDto): Promise<number> {
-  const passwordHash = await bcrypt.hash(data.password, 10);
+const secret = new TextEncoder().encode(process.env.JWT_SECRET || "dev_secret_key_minimum_32_characters_long_123");
 
-  return await authRepo.createPelanggan({
-    nama: data.nama,
-    email: data.email,
-    passwordHash,
-    telepon: data.telepon,
-    alamat: data.alamat,
-  });
+export async function generateToken(
+	userId: number,
+	email: string,
+	role: string,
+): Promise<string> {
+	return await new SignJWT({ userId, email, role })
+		.setProtectedHeader({ alg: "HS256" })
+		.setIssuedAt()
+		.setExpirationTime("7d")
+		.sign(secret);
 }
 
-export async function login(data: LoginDto): Promise<LoginResult> {
-  const akun = await authRepo.findAkunByEmail(data.email);
-  const passwordCocok = akun ? await bcrypt.compare(data.password, akun.password) : false;
+export async function registerUser(data: RegisterDto): Promise<void> {
+	const hashedPassword = await Bun.password.hash(data.password, {
+		algorithm: "bcrypt",
+		cost: 4,
+	});
 
-  if (!akun || !passwordCocok) {
-    throw new AppError("Email atau password salah", 401);
-  }
-
-  const token = jwt.sign({ id: akun.akun_id, role: akun.role }, jwtSecret, {
-    expiresIn: jwtExpiresIn,
-  });
-
-  return {
-    token,
-    akun: { id: akun.akun_id, nama: akun.nama, role: akun.role },
-  };
+	await AuthRepository.createUser(data.email, hashedPassword);
 }
 
-export async function updatePelanggan(
-  id: number,
-  data: { nama: string; email: string; telepon?: string; alamat?: string },
-  akunId: number,
-  role: Role
-): Promise<void> {
-  await authRepo.updatePelanggan(id, data, akunId, role);
+export async function loginUser(data: LoginDto): Promise<LoginResponse> {
+	const user = await AuthRepository.findUserByEmail(data.email);
+
+	if (!user) {
+		throw new UnauthorizedError("Invalid email or password");
+	}
+
+	const isValid = await Bun.password.verify(data.password, user.password);
+
+	if (!isValid) {
+		throw new UnauthorizedError("Invalid email or password");
+	}
+
+	const { password: _, ...publicUser } = user;
+	const token = await generateToken(user.id, user.email, user.role);
+
+	return { user: publicUser, token };
 }
 
-export async function createAdmin(data: RegisterDto): Promise<number> {
-  const passwordHash = await bcrypt.hash(data.password, 10);
+export function getAuthUser(req: Request) {
+	if (!req.user) {
+		throw new UnauthorizedError("Unauthorized: User is not authenticated");
+	}
 
-  return await authRepo.createAdmin({ nama: data.nama, email: data.email, passwordHash });
-}
-
-export async function updateAdmin(id: number, data: { nama: string; email: string }): Promise<void> {
-  await authRepo.updateAdmin(id, data);
-}
-
-export async function deleteAdmin(id: number): Promise<void> {
-  await authRepo.deleteAdmin(id);
-}
-
-export async function deletePelanggan(pelangganId: number, akunId: number, role: Role): Promise<void> {
-  await authRepo.deletePelanggan(pelangganId, akunId, role);
-}
-
-export async function getDaftarAdmin(): Promise<DaftarAdmin[]> {
-  return await authRepo.findDaftarAdmin();
-}
-
-export async function getDaftarPelanggan(): Promise<DaftarPelanggan[]> {
-  return await authRepo.findDaftarPelanggan();
+	return req.user;
 }

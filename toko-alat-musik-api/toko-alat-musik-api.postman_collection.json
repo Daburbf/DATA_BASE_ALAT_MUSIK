@@ -2,30 +2,30 @@
   "info": {
     "name": "toko-alat-musik-api",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "REST API toko alat musik — dipakai dari Postman VS Code extension (Postman.postman-for-vscode).\n\nCara pakai:\n1. Install extension Postman di VS Code, buka ikon Postman di activity bar -> Import -> pilih file ini.\n2. Aktifkan environment \"toko-alat-musik Local\" (atau pakai variable bawaan collection).\n3. Jalankan \"Auth -> Login Admin\" atau \"Login Pelanggan\" dulu — token otomatis tersimpan ke variable {{token}}.\n4. Request lain yang butuh login sudah memakai header Authorization: Bearer {{token}}.\n\nBase URL default: http://localhost:3000/api/v1 (server via `npm run dev`)."
+    "description": "REST API Toko Alat Musik - Manajemen Basis Data (IF2514504).\n\nPetunjuk Penggunaan:\n1. Buka Postman -> Import -> Pilih file ini & environment `toko-alat-musik Local`.\n2. Jalankan Auth -> 'Login Admin' atau 'Login Customer'. Script Tests otomatis menyimpan token ke variabel `{{token}}`.\n3. Endpoint yang memerlukan autentikasi sudah dilengkapi header `Authorization: Bearer {{token}}`.\n4. Base URL: `http://localhost:3000/api/v1`."
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
     { "key": "token", "value": "" },
     { "key": "adminToken", "value": "" },
-    { "key": "pelangganToken", "value": "" }
+    { "key": "customerToken", "value": "" }
   ],
   "item": [
     {
       "name": "Auth",
       "item": [
         {
-          "name": "Register Pelanggan",
+          "name": "Register Customer",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama\": \"Siti\",\n  \"email\": \"siti@mail.com\",\n  \"password\": \"rahasia123\",\n  \"telepon\": \"081234567890\",\n  \"alamat\": \"Jl. Merdeka No. 1\"\n}",
+              "raw": "{\n  \"email\": \"pelangganbaru@mail.com\",\n  \"password\": \"rahasia123\",\n  \"confirmPassword\": \"rahasia123\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "description": "Publik. Daftar pelanggan baru. Password 8-72 karakter."
+            "description": "Mendaftarkan user baru dengan role customer."
           },
           "response": []
         },
@@ -40,8 +40,8 @@
                   "const json = pm.response.json();",
                   "if (json && json.data && json.data.token) {",
                   "    pm.collectionVariables.set('token', json.data.token);",
-                  "    try { pm.environment.set('token', json.data.token); } catch (e) {}",
                   "    pm.collectionVariables.set('adminToken', json.data.token);",
+                  "    try { pm.environment.set('token', json.data.token); } catch (e) {}",
                   "    try { pm.environment.set('adminToken', json.data.token); } catch (e) {}",
                   "}"
                 ]
@@ -57,12 +57,12 @@
               "raw": "{\n  \"email\": \"admin@tokomusik.com\",\n  \"password\": \"admin123\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "description": "Publik. Login admin seed. Token otomatis disimpan ke {{token}} dan {{adminToken}} via Tests."
+            "description": "Login sebagai Admin. Token otomatis disimpan ke {{token}} dan {{adminToken}}."
           },
           "response": []
         },
         {
-          "name": "Login Pelanggan",
+          "name": "Login Customer",
           "event": [
             {
               "listen": "test",
@@ -72,9 +72,9 @@
                   "const json = pm.response.json();",
                   "if (json && json.data && json.data.token) {",
                   "    pm.collectionVariables.set('token', json.data.token);",
+                  "    pm.collectionVariables.set('customerToken', json.data.token);",
                   "    try { pm.environment.set('token', json.data.token); } catch (e) {}",
-                  "    pm.collectionVariables.set('pelangganToken', json.data.token);",
-                  "    try { pm.environment.set('pelangganToken', json.data.token); } catch (e) {}",
+                  "    try { pm.environment.set('customerToken', json.data.token); } catch (e) {}",
                   "}"
                 ]
               }
@@ -86,121 +86,20 @@
             "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"siti@mail.com\",\n  \"password\": \"rahasia123\"\n}",
+              "raw": "{\n  \"email\": \"budi@tokomusik.com\",\n  \"password\": \"rahasia123\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "description": "Publik. Login pelanggan (sesuaikan dengan hasil register). Token otomatis disimpan ke {{token}} dan {{pelangganToken}}."
+            "description": "Login sebagai Customer (Budi). Token otomatis disimpan ke {{token}} dan {{customerToken}}."
           },
           "response": []
         },
         {
-          "name": "Delete Akun Sendiri",
-          "request": {
-            "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] },
-            "description": "Pelanggan saja. Hapus akun sendiri. Gagal 409 bila masih punya riwayat pembelian."
-          },
-          "response": []
-        },
-        {
-          "name": "Delete Akun Pelanggan (Admin)",
-          "request": {
-            "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/auth/pelanggan/99", "host": ["{{baseUrl}}"], "path": ["auth", "pelanggan", "99"] },
-            "description": "Admin saja. Ganti 99 dengan id pelanggan. Gagal 409 bila pelanggan punya riwayat pembelian."
-          },
-          "response": []
-        },
-        {
-          "name": "Get Daftar Admin",
+          "name": "Get Profile",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/auth/admin", "host": ["{{baseUrl}}"], "path": ["auth", "admin"] },
-            "description": "Admin saja. Sumber: v_daftar_admin."
-          },
-          "response": []
-        },
-        {
-          "name": "Get Daftar Pelanggan",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/auth/pelanggan", "host": ["{{baseUrl}}"], "path": ["auth", "pelanggan"] },
-            "description": "Admin saja. Sumber: v_daftar_pelanggan."
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Kategori",
-      "item": [
-        {
-          "name": "Get Kategori",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": { "raw": "{{baseUrl}}/kategori", "host": ["{{baseUrl}}"], "path": ["kategori"] },
-            "description": "Publik. Daftar kategori."
-          },
-          "response": []
-        },
-        {
-          "name": "Get Daftar Kategori (agregat)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": { "raw": "{{baseUrl}}/kategori/daftar", "host": ["{{baseUrl}}"], "path": ["kategori", "daftar"] },
-            "description": "Publik. Sumber: v_daftar_kategori (jumlah alat & stok)."
-          },
-          "response": []
-        },
-        {
-          "name": "Create Kategori",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{baseUrl}}/kategori", "host": ["{{baseUrl}}"], "path": ["kategori"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nama_kategori\": \"Efek Gitar\",\n  \"deskripsi\": \"Pedal efek dan aksesoris gitar\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "description": "Admin saja."
-          },
-          "response": []
-        },
-        {
-          "name": "Update Kategori",
-          "request": {
-            "method": "PUT",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{baseUrl}}/kategori/1", "host": ["{{baseUrl}}"], "path": ["kategori", "1"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nama_kategori\": \"Gitar\",\n  \"deskripsi\": \"Gitar akustik, elektrik, dan ukulele\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "description": "Admin saja."
-          },
-          "response": []
-        },
-        {
-          "name": "Delete Kategori",
-          "request": {
-            "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/kategori/99", "host": ["{{baseUrl}}"], "path": ["kategori", "99"] },
-            "description": "Admin saja. Ganti 99 dengan id kategori yang aman dihapus."
+            "url": { "raw": "{{baseUrl}}/auth/profile", "host": ["{{baseUrl}}"], "path": ["auth", "profile"] },
+            "description": "Melihat profil pengguna yang sedang login."
           },
           "response": []
         }
@@ -210,52 +109,42 @@
       "name": "Alat Musik",
       "item": [
         {
-          "name": "Get Katalog",
+          "name": "Get All Alat Musik",
           "request": {
             "method": "GET",
             "header": [],
             "url": { "raw": "{{baseUrl}}/alat-musik", "host": ["{{baseUrl}}"], "path": ["alat-musik"] },
-            "description": "Publik. Katalog beserta stok."
+            "description": "Publik. Mengambil seluruh daftar alat musik dari view vw_all_alat_musik."
           },
           "response": []
         },
         {
-          "name": "Get Katalog by Kategori",
+          "name": "Get All Alat Musik by Category",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/alat-musik?kategori_id=1",
+              "raw": "{{baseUrl}}/alat-musik?category=Gitar",
               "host": ["{{baseUrl}}"],
               "path": ["alat-musik"],
-              "query": [{ "key": "kategori_id", "value": "1" }]
+              "query": [{ "key": "category", "value": "Gitar" }]
             },
-            "description": "Publik. Filter ?kategori_id=."
+            "description": "Publik. Filter alat musik berdasarkan kategori."
           },
           "response": []
         },
         {
-          "name": "Get Daftar Lengkap (Admin)",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/alat-musik/lengkap", "host": ["{{baseUrl}}"], "path": ["alat-musik", "lengkap"] },
-            "description": "Admin saja. Sumber: v_daftar_alat (ada stok_id & created_at)."
-          },
-          "response": []
-        },
-        {
-          "name": "Get Detail Alat",
+          "name": "Get Detail Alat Musik",
           "request": {
             "method": "GET",
             "header": [],
             "url": { "raw": "{{baseUrl}}/alat-musik/1", "host": ["{{baseUrl}}"], "path": ["alat-musik", "1"] },
-            "description": "Publik. Detail satu alat musik."
+            "description": "Publik. Mengambil detail satu alat musik menggunakan function get_alat_musik_by_id(p_id)."
           },
           "response": []
         },
         {
-          "name": "Create Alat",
+          "name": "Create Alat Musik (Admin)",
           "request": {
             "method": "POST",
             "header": [
@@ -265,15 +154,15 @@
             "url": { "raw": "{{baseUrl}}/alat-musik", "host": ["{{baseUrl}}"], "path": ["alat-musik"] },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"kategori_id\": 1,\n  \"nama_alat\": \"Gitar Klasik\",\n  \"deskripsi\": \"Senar nilon\",\n  \"harga\": 1250000\n}",
+              "raw": "{\n  \"name\": \"Gitar Akustik Taylor GS Mini\",\n  \"category\": \"Gitar\",\n  \"brand\": \"Taylor\",\n  \"price\": 9500000,\n  \"stock_quantity\": 5\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "description": "Admin saja. Stok awal 0 dibuat otomatis oleh trigger."
+            "description": "Admin only. Menambah alat musik baru via stored procedure create_alat_musik."
           },
           "response": []
         },
         {
-          "name": "Update Alat",
+          "name": "Update Alat Musik (Admin)",
           "request": {
             "method": "PUT",
             "header": [
@@ -283,268 +172,98 @@
             "url": { "raw": "{{baseUrl}}/alat-musik/1", "host": ["{{baseUrl}}"], "path": ["alat-musik", "1"] },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"kategori_id\": 1,\n  \"nama_alat\": \"Gitar Klasik Updated\",\n  \"deskripsi\": \"Senar nilon\",\n  \"harga\": 1350000\n}",
+              "raw": "{\n  \"price\": 1350000,\n  \"stock_quantity\": 20\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "description": "Admin saja."
+            "description": "Admin only. Memperbarui informasi alat musik via stored procedure update_alat_musik."
           },
           "response": []
         },
         {
-          "name": "Delete Alat",
+          "name": "Delete Alat Musik (Admin)",
           "request": {
             "method": "DELETE",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/alat-musik/99", "host": ["{{baseUrl}}"], "path": ["alat-musik", "99"] },
-            "description": "Admin saja. Gagal jika alat sudah pernah terjual (trigger trg_cegah_hapus_alat_terjual)."
+            "url": { "raw": "{{baseUrl}}/alat-musik/10", "host": ["{{baseUrl}}"], "path": ["alat-musik", "10"] },
+            "description": "Admin only. Menghapus alat musik via stored procedure delete_alat_musik."
           },
           "response": []
         }
       ]
     },
     {
-      "name": "Stok",
+      "name": "Orders",
       "item": [
         {
-          "name": "Get Stok",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/stok", "host": ["{{baseUrl}}"], "path": ["stok"] },
-            "description": "Admin saja. Daftar stok."
-          },
-          "response": []
-        },
-        {
-          "name": "Get Ringkasan Stok",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/stok/ringkasan", "host": ["{{baseUrl}}"], "path": ["stok", "ringkasan"] },
-            "description": "Admin saja. Sumber: v_ringkasan_stok."
-          },
-          "response": []
-        },
-        {
-          "name": "Tambah Stok",
+          "name": "Order Checkout (Customer)",
           "request": {
             "method": "POST",
             "header": [
               { "key": "Content-Type", "value": "application/json" },
               { "key": "Authorization", "value": "Bearer {{token}}" }
             ],
-            "url": { "raw": "{{baseUrl}}/stok", "host": ["{{baseUrl}}"], "path": ["stok"] },
+            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"alat_id\": 1,\n  \"jumlah\": 10\n}",
+              "raw": "{\n  \"items\": [\n    {\n      \"alat_id\": 1,\n      \"quantity\": 1\n    },\n    {\n      \"alat_id\": 8,\n      \"quantity\": 2\n    }\n  ]\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "description": "Admin saja. Tambah stok satu alat."
+            "description": "Customer only. Transaksi pemesanan dengan validasi stok, row-level locking (FOR UPDATE), dan update stok via stored procedure process_order_checkout."
           },
           "response": []
         },
         {
-          "name": "Tambah Stok Batch",
+          "name": "Get All Orders",
           "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{baseUrl}}/stok/batch", "host": ["{{baseUrl}}"], "path": ["stok", "batch"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"items\": [\n    { \"alat_id\": 1, \"jumlah\": 5 },\n    { \"alat_id\": 2, \"jumlah\": 3 }\n  ]\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "description": "Admin saja. Semua berhasil atau tidak sama sekali (transaksi). Maks 100 item."
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
+            "description": "Admin melihat seluruh pesanan (vw_all_orders); Customer hanya melihat pesanan miliknya (get_orders_by_user_id)."
           },
           "response": []
         },
         {
-          "name": "Ubah Stok",
+          "name": "Get Order Details",
           "request": {
-            "method": "PUT",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{baseUrl}}/stok/1", "host": ["{{baseUrl}}"], "path": ["stok", "1"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"jumlah\": 20\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "description": "Admin saja. Set jumlah stok. :id adalah stok_id (lihat dari GET /stok)."
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/orders/1", "host": ["{{baseUrl}}"], "path": ["orders", "1"] },
+            "description": "Melihat rincian pesanan beserta detail item melalui function get_order_by_id(p_order_id)."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Order",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/orders/1", "host": ["{{baseUrl}}"], "path": ["orders", "1"] },
+            "description": "Membatalkan pesanan dan mengembalikan jumlah stok via stored procedure process_order_cancel."
           },
           "response": []
         }
       ]
     },
     {
-      "name": "Pembelian",
+      "name": "Reports",
       "item": [
         {
-          "name": "Checkout",
+          "name": "Monthly Revenue Summary (Admin)",
           "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{baseUrl}}/pembelian", "host": ["{{baseUrl}}"], "path": ["pembelian"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"barang\": [\n    { \"alat_id\": 1, \"jumlah\": 2 },\n    { \"alat_id\": 3, \"jumlah\": 1 }\n  ]\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "description": "Pelanggan saja (role pelanggan). Maks 50 item."
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/reports/revenue", "host": ["{{baseUrl}}"], "path": ["reports", "revenue"] },
+            "description": "Admin only. Laporan ringkasan pendapatan bulanan dari view vw_monthly_revenue_summary."
           },
           "response": []
         },
         {
-          "name": "Get Riwayat",
+          "name": "Top Selling Alat Musik",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/pembelian", "host": ["{{baseUrl}}"], "path": ["pembelian"] },
-            "description": "Login. Pelanggan: riwayat sendiri. Admin: semua pembelian."
-          },
-          "response": []
-        },
-        {
-          "name": "Get Daftar Pembelian",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/pembelian/daftar", "host": ["{{baseUrl}}"], "path": ["pembelian", "daftar"] },
-            "description": "Login. Sumber: v_daftar_pembelian (header per transaksi)."
-          },
-          "response": []
-        },
-        {
-          "name": "Get Detail Pembelian",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/pembelian/detail", "host": ["{{baseUrl}}"], "path": ["pembelian", "detail"] },
-            "description": "Login. Sumber: v_detail_pembelian (flat per item)."
-          },
-          "response": []
-        },
-        {
-          "name": "Get Detail by ID",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/pembelian/detail?pembelian_id=1",
-              "host": ["{{baseUrl}}"],
-              "path": ["pembelian", "detail"],
-              "query": [{ "key": "pembelian_id", "value": "1" }]
-            },
-            "description": "Login. Pelanggan hanya melihat miliknya; admin boleh filter id mana pun."
-          },
-          "response": []
-        },
-        {
-          "name": "Ubah Status",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
-            "url": { "raw": "{{baseUrl}}/pembelian/1/status", "host": ["{{baseUrl}}"], "path": ["pembelian", "1", "status"] },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status_pembelian\": \"diproses\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "description": "Login. Alur: pending -> diproses -> dikirim -> selesai. Bisa dibatalkan dari pending/diproses. Admin: semua transisi valid. Pelanggan: hanya miliknya menjadi selesai/dibatalkan."
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Laporan",
-      "item": [
-        {
-          "name": "Penjualan Bulanan",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/laporan/penjualan-bulanan?bulan=10&tahun=2026",
-              "host": ["{{baseUrl}}"],
-              "path": ["laporan", "penjualan-bulanan"],
-              "query": [
-                { "key": "bulan", "value": "10" },
-                { "key": "tahun", "value": "2026" }
-              ]
-            },
-            "description": "Admin saja. Default bulan berjalan bila query dikosongkan."
-          },
-          "response": []
-        },
-        {
-          "name": "Penjualan Per Bulan",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/laporan/penjualan-per-bulan?tahun=2026",
-              "host": ["{{baseUrl}}"],
-              "path": ["laporan", "penjualan-per-bulan"],
-              "query": [{ "key": "tahun", "value": "2026" }]
-            },
-            "description": "Admin saja. Sumber: v_penjualan_per_bulan."
-          },
-          "response": []
-        },
-        {
-          "name": "Alat Terlaris",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/laporan/alat-terlaris", "host": ["{{baseUrl}}"], "path": ["laporan", "alat-terlaris"] },
-            "description": "Admin saja. Hanya pembelian berstatus selesai."
-          },
-          "response": []
-        },
-        {
-          "name": "Pendapatan Per Kategori",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/laporan/pendapatan-per-kategori", "host": ["{{baseUrl}}"], "path": ["laporan", "pendapatan-per-kategori"] },
-            "description": "Admin saja. Sumber: v_pendapatan_per_kategori."
-          },
-          "response": []
-        },
-        {
-          "name": "Log Aktivitas (100 terbaru)",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/laporan/log-aktivitas", "host": ["{{baseUrl}}"], "path": ["laporan", "log-aktivitas"] },
-            "description": "Admin saja. 100 log terbaru."
-          },
-          "response": []
-        },
-        {
-          "name": "Log Aktivitas Semua",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/laporan/log-aktivitas/semua?limit=20",
-              "host": ["{{baseUrl}}"],
-              "path": ["laporan", "log-aktivitas", "semua"],
-              "query": [{ "key": "limit", "value": "20" }]
-            },
-            "description": "Admin saja. Sumber: v_log_aktivitas. Filter opsional ?sumber=, limit 1-500."
+            "url": { "raw": "{{baseUrl}}/reports/top-selling", "host": ["{{baseUrl}}"], "path": ["reports", "top-selling"] },
+            "description": "Laporan top 5 alat musik terlaris dari view vw_top_selling_alat_musik."
           },
           "response": []
         }

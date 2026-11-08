@@ -1,11 +1,13 @@
-import type { AuthUser } from "@models/auth.model";
-
-declare global {
-  namespace Express {
-    interface Request {
-      user?: AuthUser;
-    }
-  }
+export interface AuthUserPayload {
+	userId: number;
+	email: string;
+	role: string;
 }
 
-export {};
+declare global {
+	namespace Express {
+		interface Request {
+			user?: AuthUserPayload;
+		}
+	}
+}
