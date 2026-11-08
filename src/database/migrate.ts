@@ -8,7 +8,8 @@ const migrationFiles = [
    "./src/database/migrations/20260819_create_users_procedure_function.sql",
    "./src/database/migrations/20260824_create_orders_procedure_function.sql",
    "./src/database/migrations/20260825_create_toko_triggers.sql",
-   "./src/database/migrations/20260827_create_toko_views.sql"
+   "./src/database/migrations/20260827_create_toko_views.sql",
+   "./src/database/migrations/20260831_create_toko_privileges.sql"
 ];
 
 async function migrate() {

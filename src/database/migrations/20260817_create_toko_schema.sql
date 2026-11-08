@@ -63,3 +63,10 @@ CREATE TABLE order_details (
         FOREIGN KEY (alat_id)
         REFERENCES alat_musik(id)
 );
+
+CREATE INDEX IF NOT EXISTS idx_alat_musik_category ON alat_musik USING btree (category);
+CREATE INDEX IF NOT EXISTS idx_alat_musik_brand ON alat_musik USING btree (brand);
+CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders USING btree (user_id);
+CREATE INDEX IF NOT EXISTS idx_orders_order_date ON orders USING btree (order_date);
+CREATE INDEX IF NOT EXISTS idx_order_details_order_id ON order_details USING btree (order_id);
+CREATE INDEX IF NOT EXISTS idx_order_details_alat_id ON order_details USING btree (alat_id);
