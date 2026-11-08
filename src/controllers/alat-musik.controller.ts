@@ -20,7 +20,7 @@ export const index = asyncHandler(async (req: Request, res: Response) => {
 
 	res.status(200).json({
 		success: true,
-		message: "Get all alat musik success",
+		message: "Get alat musik success",
 		data: alat,
 	});
 });

@@ -19,7 +19,7 @@ export const index = asyncHandler(async (req: Request, res: Response) => {
 
 	res.status(200).json({
 		success: true,
-		message: "Get all orders success",
+		message: "Get orders success",
 		data: orders,
 	});
 });

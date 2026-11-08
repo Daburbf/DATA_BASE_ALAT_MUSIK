@@ -5,7 +5,7 @@ import { Router } from "express";
 
 const router = Router();
 
-// Endpoint publik: Get all alat musik & Get detail alat musik
+// Endpoint publik: Get alat musik & Get detail alat musik
 router.get("/", index);
 router.get("/:id", show);
 

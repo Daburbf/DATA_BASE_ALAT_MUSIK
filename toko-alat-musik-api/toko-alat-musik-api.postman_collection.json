@@ -109,17 +109,17 @@
       "name": "Alat Musik",
       "item": [
         {
-          "name": "Get All Alat Musik",
+          "name": "Get Alat Musik",
           "request": {
             "method": "GET",
             "header": [],
             "url": { "raw": "{{baseUrl}}/alat-musik", "host": ["{{baseUrl}}"], "path": ["alat-musik"] },
-            "description": "Publik. Mengambil seluruh daftar alat musik dari view vw_all_alat_musik."
+            "description": "Publik. Mengambil daftar alat musik dari view vw_all_alat_musik."
           },
           "response": []
         },
         {
-          "name": "Get All Alat Musik by Category",
+          "name": "Get Alat Musik by Category",
           "request": {
             "method": "GET",
             "header": [],
@@ -213,12 +213,12 @@
           "response": []
         },
         {
-          "name": "Get All Orders",
+          "name": "Get Orders",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
             "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
-            "description": "Admin melihat seluruh pesanan (vw_all_orders); Customer hanya melihat pesanan miliknya (get_orders_by_user_id)."
+            "description": "Admin melihat daftar pesanan (vw_all_orders); Customer hanya melihat pesanan miliknya (get_orders_by_user_id)."
           },
           "response": []
         },

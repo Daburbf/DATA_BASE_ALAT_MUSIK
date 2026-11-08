@@ -31,14 +31,14 @@ Server akan aktif di `http://localhost:3000`.
   - [x] `POST /login` – Login & penerbitan token JWT
   - [x] `GET /profile` – Ambil data profil user yang login
 - [x] **Alat Musik Module** (`/api/v1/alat-musik`)
-  - [x] `GET /` – Get all alat musik (menggunakan view `vw_all_alat_musik`, mendukung filter `?category=`)
+  - [x] `GET /` – Get alat musik (menggunakan view `vw_all_alat_musik`, mendukung filter `?category=`)
   - [x] `GET /:id` – Get detail alat musik by ID (menggunakan function `get_alat_musik_by_id`)
   - [x] `POST /` – Tambah alat musik baru (Admin only, menggunakan procedure `create_alat_musik`)
   - [x] `PUT /:id` – Update data alat musik (Admin only, menggunakan procedure `update_alat_musik`)
   - [x] `DELETE /:id` – Hapus alat musik (Admin only, menggunakan procedure `delete_alat_musik`)
 - [x] **Orders Module** (`/api/v1/orders`)
   - [x] `POST /` – Checkout pesanan (Customer only, concurrency control row locking `FOR UPDATE`, validasi stok & JSONB)
-  - [x] `GET /` – Ambil semua pesanan (Admin: semua pesanan via `vw_all_orders`, Customer: pesanan milik sendiri via `get_orders_by_user_id`)
+  - [x] `GET /` – Ambil daftar pesanan (Admin: semua pesanan via `vw_all_orders`, Customer: pesanan milik sendiri via `get_orders_by_user_id`)
   - [x] `GET /:id` – Ambil detail pesanan by ID (menggunakan function `get_order_by_id`)
   - [x] `DELETE /:id` – Batalkan pesanan & kembalikan stok (menggunakan procedure `process_order_cancel` dengan `FOR UPDATE`)
 - [x] **Reports & Analytics Module** (`/api/v1/reports`)
