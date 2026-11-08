@@ -29,7 +29,7 @@ BEFORE INSERT ON order_details
 FOR EACH ROW
 EXECUTE FUNCTION set_timestamps_on_new_data();
 
---- separator
+-- trigger update timestamp
 
 CREATE OR REPLACE FUNCTION set_updated_at_on_updated_data()
 RETURNS TRIGGER
@@ -61,7 +61,7 @@ BEFORE UPDATE ON order_details
 FOR EACH ROW
 EXECUTE FUNCTION set_updated_at_on_updated_data();
 
---- separator
+-- trigger validasi stok
 
 CREATE OR REPLACE FUNCTION validate_stock_change()
 RETURNS TRIGGER
