@@ -103,7 +103,7 @@ BEGIN
     INTO v_alat
     FROM alat_musik
     WHERE alat_musik.id = p_alat_id
-    FOR UPDATE; -- ROW LOCKING (Concurrency Control)
+    FOR UPDATE; -- ROW LOCKING
 
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Alat musik with ID % was not found.', p_alat_id;

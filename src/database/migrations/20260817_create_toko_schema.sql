@@ -1,7 +1,7 @@
 DROP SCHEMA public CASCADE;
 CREATE SCHEMA public;
 
--- enum role pengguna
+-- enum
 CREATE TYPE user_role AS ENUM ('admin', 'customer');
 
 CREATE TABLE users (
