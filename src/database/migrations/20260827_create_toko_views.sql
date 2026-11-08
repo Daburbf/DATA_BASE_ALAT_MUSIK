@@ -76,3 +76,23 @@ GROUP BY
     alat_musik.stock_quantity
 ORDER BY total_sold DESC
 LIMIT 5;
+
+CREATE OR REPLACE VIEW vw_order_details AS
+SELECT
+    order_details.id AS order_detail_id,
+    order_details.order_id,
+    orders.order_date,
+    users.id AS user_id,
+    users.email AS customer_email,
+    alat_musik.id AS alat_id,
+    alat_musik.name,
+    alat_musik.category,
+    alat_musik.brand,
+    order_details.quantity,
+    order_details.price,
+    (order_details.quantity * order_details.price)::NUMERIC(12, 2) AS subtotal
+FROM order_details
+INNER JOIN orders ON order_details.order_id = orders.id
+INNER JOIN users ON orders.user_id = users.id
+INNER JOIN alat_musik ON order_details.alat_id = alat_musik.id
+ORDER BY order_details.id ASC;
