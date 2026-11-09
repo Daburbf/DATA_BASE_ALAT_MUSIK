@@ -1,11 +1,11 @@
--- Cabut akses public agar menerapkan Least Privilege
+-- Cabut akses public buat nerapin Least Privilege
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC;
 REVOKE ALL ON ALL ROUTINES IN SCHEMA public FROM PUBLIC;
 
--- Beri akses penggunaan schema public ke role aplikasi
+-- Ngasih hak akses user schema public ke role aplikasi
 GRANT USAGE ON SCHEMA public TO pelanggan_role, admin_role;
 
--- Hak akses role pelanggan (Least Privilege: hanya view dan prosedur tertentu)
+-- Hak akses role ke pelanggan (Least Privilege: hanya view dan prosedur tertentu)
 GRANT SELECT ON vw_all_alat_musik, vw_all_orders, vw_order_details TO pelanggan_role;
 GRANT EXECUTE ON FUNCTION get_alat_musik_by_id(INT) TO pelanggan_role;
 GRANT EXECUTE ON FUNCTION get_order_by_id(INT) TO pelanggan_role;
