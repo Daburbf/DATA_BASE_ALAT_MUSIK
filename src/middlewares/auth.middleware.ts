@@ -2,7 +2,7 @@ import { AppError } from "@app-types/app-error";
 import type { NextFunction, Request, Response } from "express";
 import { jwtVerify } from "jose";
 
-const secret = new TextEncoder().encode(process.env.JWT_SECRET || "dev_secret_key_minimum_32_characters_long_123");
+const secret = new TextEncoder().encode(process.env.JWT_SECRET!);
 
 export async function authenticate(req: Request, res: Response, next: NextFunction) {
 	try {

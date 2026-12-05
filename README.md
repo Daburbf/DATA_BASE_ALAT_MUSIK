@@ -76,7 +76,7 @@ Server akan aktif di `http://localhost:3000`.
   - `trigger_set_updated_at_*` (Memperbarui `updated_at` otomatis pada UPDATE)
   - `trigger_alat_musik_before_update` (Validasi stok tidak boleh negatif)
 - [x] **Role Privileges & Database Security**:
-  - Script pembuatan user & grant: [`src/database/create_user_and_grant.sql`](src/database/create_user_and_grant.sql)
+  - Script pembuatan user & grant: [`src/database/migrations/20260831_create_toko_privileges.sql`](src/database/migrations/20260831_create_toko_privileges.sql)
   - User: `toko_user` (Aplikasi/Owner)
   - Role: `admin_role` & `pelanggan_role` (Least Privilege: pembatasan akses tabel langsung dan pemberian akses khusus view & stored procedure)
 

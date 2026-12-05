@@ -130,7 +130,6 @@ DECLARE
    v_alat alat_musik;
 BEGIN
    IF p_user_id IS NULL OR p_items IS NULL OR jsonb_array_length(p_items) = 0 THEN
-      ROLLBACK;
       RAISE EXCEPTION 'User ID and non-empty items list are required.';
    END IF;
 
@@ -146,9 +145,7 @@ BEGIN
          (item->>'quantity')::INT AS quantity
       FROM jsonb_array_elements(p_items) AS item
    LOOP
-
       IF v_item.quantity IS NULL OR v_item.quantity <= 0 THEN
-         ROLLBACK;
          RAISE EXCEPTION 'Invalid quantity % for alat musik ID %.', v_item.quantity, v_item.alat_id;
       END IF;
 
@@ -161,8 +158,6 @@ BEGIN
       INSERT INTO order_details (order_id, alat_id, quantity, price)
       VALUES (v_order_id, v_item.alat_id, v_item.quantity, v_alat.price);
    END LOOP;
-
-   COMMIT;
 END;
 $$;
 
@@ -174,14 +169,12 @@ LANGUAGE plpgsql
 AS $$
 BEGIN
    IF p_user_id IS NULL OR p_order_id IS NULL THEN
-      ROLLBACK;
       RAISE EXCEPTION 'Required parameters must not be NULL';
    END IF;
 
    PERFORM validate_user_exists(p_user_id);
 
    IF NOT EXISTS(SELECT 1 FROM orders WHERE orders.id = p_order_id) THEN
-      ROLLBACK;
       RAISE EXCEPTION 'Order with ID % does not exist.', p_order_id;
    END IF;
 
@@ -201,7 +194,5 @@ BEGIN
 
    DELETE FROM orders
    WHERE orders.id = p_order_id;
-
-   COMMIT;
 END;
 $$;

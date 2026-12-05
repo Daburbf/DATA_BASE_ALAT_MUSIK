@@ -32,6 +32,20 @@ export async function checkoutOrder(userId: number, data: CreateOrderDto): Promi
 	await OrdersRepository.createOrderCheckout(userId, data);
 }
 
-export async function cancelOrder(userId: number, orderId: number): Promise<void> {
+export async function cancelOrder(
+	userId: number,
+	orderId: number,
+	userRole: string,
+): Promise<void> {
+	const order = await OrdersRepository.findOrderById(orderId);
+
+	if (!order) {
+		throw new NotFoundError("Order not found");
+	}
+
+	if (userRole === "customer" && order.user_id !== userId) {
+		throw new ForbiddenError("Forbidden: you can only cancel your own orders");
+	}
+
 	await OrdersRepository.cancelOrderById(userId, orderId);
 }

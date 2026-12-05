@@ -2,13 +2,14 @@
   "info": {
     "name": "toko-alat-musik-api",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "REST API Toko Alat Musik - Manajemen Basis Data (IF2514504).\n\nPetunjuk Penggunaan:\n1. Buka Postman -> Import -> Pilih file ini & environment `toko-alat-musik Local`.\n2. Jalankan Auth -> 'Login Admin' atau 'Login Customer'. Script Tests otomatis menyimpan token ke variabel `{{token}}`.\n3. Endpoint yang memerlukan autentikasi sudah dilengkapi header `Authorization: Bearer {{token}}`.\n4. Base URL: `http://localhost:3000/api/v1`."
+    "description": "REST API Toko Alat Musik - Manajemen Basis Data (IF2514504).\n\nPetunjuk Penggunaan:\n1. Buka Postman -> Import -> Pilih file ini & environment `toko-alat-musik Local`.\n2. Jalankan Auth -> 'Login Admin' dan/atau 'Login Customer'. Script Tests otomatis menyimpan token ke variabel `{{token}}`, `{{adminToken}}`, dan `{{customerToken}}`.\n3. Endpoint Admin menggunakan `{{adminToken}}`, endpoint khusus Customer menggunakan `{{customerToken}}`, dan endpoint bersama menggunakan `{{token}}`.\n4. Base URL: `http://localhost:3000/api/v1`."
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
     { "key": "token", "value": "" },
     { "key": "adminToken", "value": "" },
-    { "key": "customerToken", "value": "" }
+    { "key": "customerToken", "value": "" },
+    { "key": "createdAlatId", "value": "10" }
   ],
   "item": [
     {
@@ -16,6 +17,19 @@
       "item": [
         {
           "name": "Register Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Register success is true', () => pm.expect(json.success).to.eql(true));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -37,7 +51,13 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
                   "const json = pm.response.json();",
+                  "pm.test('Admin token returned', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data.token).to.be.a('string').and.not.empty;",
+                  "    pm.expect(json.data.user.role).to.eql('admin');",
+                  "});",
                   "if (json && json.data && json.data.token) {",
                   "    pm.collectionVariables.set('token', json.data.token);",
                   "    pm.collectionVariables.set('adminToken', json.data.token);",
@@ -69,7 +89,13 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
                   "const json = pm.response.json();",
+                  "pm.test('Customer token returned', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data.token).to.be.a('string').and.not.empty;",
+                  "    pm.expect(json.data.user.role).to.eql('customer');",
+                  "});",
                   "if (json && json.data && json.data.token) {",
                   "    pm.collectionVariables.set('token', json.data.token);",
                   "    pm.collectionVariables.set('customerToken', json.data.token);",
@@ -95,6 +121,22 @@
         },
         {
           "name": "Get Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Profile data present', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data.email).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
@@ -110,6 +152,22 @@
       "item": [
         {
           "name": "Get Alat Musik",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Returns non-empty list', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -120,6 +178,23 @@
         },
         {
           "name": "Get Alat Musik by Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('All items match category Gitar', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data).to.be.an('array').that.is.not.empty;",
+                  "    json.data.forEach(item => pm.expect(item.category.toLowerCase()).to.eql('gitar'));",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -135,6 +210,22 @@
         },
         {
           "name": "Get Detail Alat Musik",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Returns alat musik detail', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data.alat_id).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -145,11 +236,30 @@
         },
         {
           "name": "Create Alat Musik (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Created alat musik returned', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data.alat_id).to.be.a('number');",
+                  "});",
+                  "if (json && json.data && json.data.alat_id) {",
+                  "    pm.collectionVariables.set('createdAlatId', String(json.data.alat_id));",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
               { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
             ],
             "url": { "raw": "{{baseUrl}}/alat-musik", "host": ["{{baseUrl}}"], "path": ["alat-musik"] },
             "body": {
@@ -163,11 +273,27 @@
         },
         {
           "name": "Update Alat Musik (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Updated stock & price', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(Number(json.data.stock_quantity)).to.eql(20);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "PUT",
             "header": [
               { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
             ],
             "url": { "raw": "{{baseUrl}}/alat-musik/1", "host": ["{{baseUrl}}"], "path": ["alat-musik", "1"] },
             "body": {
@@ -181,10 +307,23 @@
         },
         {
           "name": "Delete Alat Musik (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Delete success is true', () => pm.expect(json.success).to.eql(true));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/alat-musik/10", "host": ["{{baseUrl}}"], "path": ["alat-musik", "10"] },
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/alat-musik/{{createdAlatId}}", "host": ["{{baseUrl}}"], "path": ["alat-musik", "{{createdAlatId}}"] },
             "description": "Admin only. Menghapus alat musik via stored procedure delete_alat_musik."
           },
           "response": []
@@ -196,11 +335,24 @@
       "item": [
         {
           "name": "Order Checkout (Customer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Checkout success is true', () => pm.expect(json.success).to.eql(true));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
               { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
             ],
             "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
             "body": {
@@ -214,6 +366,22 @@
         },
         {
           "name": "Get Orders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Returns orders array', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
@@ -224,6 +392,23 @@
         },
         {
           "name": "Get Order Details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Order details returned', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data.order_id).to.eql(1);",
+                  "    pm.expect(json.data.items).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
@@ -234,6 +419,19 @@
         },
         {
           "name": "Cancel Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Cancel order success is true', () => pm.expect(json.success).to.eql(true));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "DELETE",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
@@ -249,9 +447,25 @@
       "item": [
         {
           "name": "Monthly Revenue Summary (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Revenue report returned', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
             "url": { "raw": "{{baseUrl}}/reports/revenue", "host": ["{{baseUrl}}"], "path": ["reports", "revenue"] },
             "description": "Admin only. Laporan ringkasan pendapatan bulanan dari view vw_monthly_revenue_summary."
           },
@@ -259,6 +473,22 @@
         },
         {
           "name": "Top Selling Alat Musik",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Top selling report returned', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],

@@ -73,15 +73,7 @@ export const orderWithDetailsSchema = z.object({
 	),
 });
 
-export const createOrderItemSchema = z.preprocess((val: any) => {
-	if (typeof val === "object" && val !== null) {
-		return {
-			alat_id: val.alat_id ?? val.book_id ?? val.id,
-			quantity: val.quantity ?? val.jumlah ?? 1,
-		};
-	}
-	return val;
-}, z.object({
+export const createOrderItemSchema = z.object({
 	alat_id: z
 		.number()
 		.int()
@@ -91,7 +83,7 @@ export const createOrderItemSchema = z.preprocess((val: any) => {
 		.number()
 		.int()
 		.min(1, "Quantity must be at least 1"),
-}));
+});
 
 export const createOrderSchema = z.object({
 	items: z

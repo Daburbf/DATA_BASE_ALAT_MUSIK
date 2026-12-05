@@ -6,14 +6,11 @@ LANGUAGE plpgsql
 AS $$
 BEGIN
     IF p_email IS NULL OR p_password IS NULL THEN
-        ROLLBACK;
         RAISE EXCEPTION 'Required parameters must not be NULL';
     END IF;
 
     INSERT INTO users (name, email, password, role)
     VALUES (split_part(p_email, '@', 1), p_email, p_password, 'customer');
-
-    COMMIT;
 END;
 $$;
 

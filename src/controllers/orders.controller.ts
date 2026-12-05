@@ -65,7 +65,7 @@ export const cancelOrderHandler = asyncHandler(async (req: Request, res: Respons
 	}
 
 	const user = getAuthUser(req);
-	await cancelOrder(user.userId, result.data.id);
+	await cancelOrder(user.userId, result.data.id, user.role);
 
 	res.status(200).json({
 		success: true,

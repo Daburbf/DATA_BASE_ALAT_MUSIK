@@ -14,9 +14,14 @@ export async function findAlatMusikById(id: number): Promise<AlatMusik | null> {
 }
 
 export async function insertAlatMusik(data: CreateAlatMusikDto): Promise<AlatMusik> {
-	await sql`CALL create_alat_musik(${data.name}, ${data.category}, ${data.brand}, ${data.price}, ${data.stock_quantity})`;
-	const [alat] = await sql<AlatMusik[]>`SELECT * FROM get_alat_musik_by_id(LASTVAL()::INT)`;
-	return alat!;
+	const reserved = await sql.reserve();
+	try {
+		await reserved`CALL create_alat_musik(${data.name}, ${data.category}, ${data.brand}, ${data.price}, ${data.stock_quantity})`;
+		const [alat] = await reserved<AlatMusik[]>`SELECT * FROM get_alat_musik_by_id(LASTVAL()::INT)`;
+		return alat!;
+	} finally {
+		reserved.release();
+	}
 }
 
 export async function updateAlatMusikById(

@@ -11,8 +11,4 @@ router.use("/alat-musik", alatMusik);
 router.use("/orders", orders);
 router.use("/reports", reports);
 
-router.use("/books", alatMusik);
-router.use("/pembelian", orders);
-router.use("/laporan", reports);
-
 export default router;

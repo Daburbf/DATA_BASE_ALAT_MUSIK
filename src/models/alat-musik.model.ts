@@ -35,47 +35,15 @@ export const alatMusikSchema = z.object({
 	created_at: z.date().optional(),
 });
 
-export const createAlatMusikSchema = z.preprocess((val: any) => {
-	if (typeof val === "object" && val !== null) {
-		return {
-			name: val.name ?? val.nama_alat ?? val.nama,
-			category: val.category ?? val.nama_kategori ?? val.kategori ?? "Umum",
-			brand: val.brand ?? val.merk ?? "Standard",
-			price: val.price ?? val.harga,
-			stock_quantity: val.stock_quantity ?? val.stok ?? val.jumlah ?? 0,
-		};
-	}
-	return val;
-}, alatMusikSchema.omit({
+export const createAlatMusikSchema = alatMusikSchema.omit({
 	id: true,
 	updated_at: true,
 	created_at: true,
-}));
+});
 
-export const updateAlatMusikSchema = z.preprocess((val: any) => {
-	if (typeof val === "object" && val !== null) {
-		const out: Record<string, any> = {};
-		if (val.name !== undefined || val.nama_alat !== undefined || val.nama !== undefined) {
-			out.name = val.name ?? val.nama_alat ?? val.nama;
-		}
-		if (val.category !== undefined || val.nama_kategori !== undefined || val.kategori !== undefined) {
-			out.category = val.category ?? val.nama_kategori ?? val.kategori;
-		}
-		if (val.brand !== undefined || val.merk !== undefined) {
-			out.brand = val.brand ?? val.merk;
-		}
-		if (val.price !== undefined || val.harga !== undefined) {
-			out.price = val.price ?? val.harga;
-		}
-		if (val.stock_quantity !== undefined || val.stok !== undefined || val.jumlah !== undefined) {
-			out.stock_quantity = val.stock_quantity ?? val.stok ?? val.jumlah;
-		}
-		return out;
-	}
-	return val;
-}, alatMusikSchema
+export const updateAlatMusikSchema = alatMusikSchema
 	.omit({ id: true, updated_at: true, created_at: true })
-	.partial());
+	.partial();
 
 export const alatMusikIdParamSchema = z.object({
 	id: z.coerce

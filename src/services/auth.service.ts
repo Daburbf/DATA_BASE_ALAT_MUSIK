@@ -4,7 +4,7 @@ import * as AuthRepository from "@repositories/auth.repository";
 import type { Request } from "express";
 import { SignJWT } from "jose";
 
-const secret = new TextEncoder().encode(process.env.JWT_SECRET || "dev_secret_key_minimum_32_characters_long_123");
+const secret = new TextEncoder().encode(process.env.JWT_SECRET!);
 
 export async function generateToken(
 	userId: number,
