@@ -1,5 +1,5 @@
 import type { User } from "@models/users.model";
-import { sql, withTransaction } from "../database/db";
+import { sql } from "../database/db";
 
 export async function findUserByEmail(email: string): Promise<User | null> {
 	const [user] = await sql<User[]>`SELECT * FROM get_user_with_password_by_email(${email})`;
@@ -30,9 +30,7 @@ export interface UserSessionView {
 }
 
 export async function createUser(email: string, hashedPassword: string): Promise<void> {
-	await withTransaction(async (tx) => {
-		await tx`CALL register_user(${email}, ${hashedPassword})`;
-	});
+	await sql`CALL register_user(${email}, ${hashedPassword})`;
 }
 
 export async function createUserSession(
@@ -40,15 +38,11 @@ export async function createUserSession(
 	token: string,
 	expiresAt: Date,
 ): Promise<void> {
-	await withTransaction(async (tx) => {
-		await tx`CALL create_user_session(${userId}, ${token}, ${expiresAt.toISOString()}::TIMESTAMP)`;
-	});
+	await sql`CALL create_user_session(${userId}, ${token}, ${expiresAt.toISOString()}::TIMESTAMP)`;
 }
 
 export async function logoutUserSession(token: string): Promise<void> {
-	await withTransaction(async (tx) => {
-		await tx`CALL logout_user_session(${token})`;
-	});
+	await sql`CALL logout_user_session(${token})`;
 }
 
 export async function findActiveSessionByToken(token: string): Promise<UserSession | null> {

@@ -4,7 +4,7 @@ import type {
    OrderRawRow,
    OrderWithDetails,
 } from "@models/orders.model";
-import { sql, withTransaction } from "../database/db";
+import { sql } from "../database/db";
 
 export async function findAllOrders(): Promise<Order[]> {
    return await sql<Order[]>`SELECT * FROM vw_all_orders`;
@@ -49,17 +49,13 @@ export async function createOrderCheckout(
    userId: number,
    data: CreateOrderDto,
 ): Promise<void> {
-   await withTransaction(async (tx) => {
-      await tx`
-		CALL process_order_checkout(${userId}, ${data.items}::JSONB)
-	`;
-   });
+   await sql`
+      CALL process_order_checkout(${userId}, ${data.items}::JSONB)
+   `;
 }
 
 export async function cancelOrderById(userId: number, orderId: number): Promise<void> {
-   await withTransaction(async (tx) => {
-      await tx`
-		CALL process_order_cancel(${userId}, ${orderId})
-	`;
-   });
+   await sql`
+      CALL process_order_cancel(${userId}, ${orderId})
+   `;
 }

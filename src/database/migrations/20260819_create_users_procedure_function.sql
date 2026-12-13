@@ -6,11 +6,14 @@ LANGUAGE plpgsql
 AS $$
 BEGIN
     IF p_email IS NULL OR p_password IS NULL THEN
+        ROLLBACK;
         RAISE EXCEPTION 'Required parameters must not be NULL';
     END IF;
 
     INSERT INTO users (name, email, password, role)
     VALUES (split_part(p_email, '@', 1), p_email, p_password, 'customer');
+
+    COMMIT;
 END;
 $$;
 
@@ -44,11 +47,14 @@ LANGUAGE plpgsql
 AS $$
 BEGIN
     IF p_user_id IS NULL OR p_token IS NULL OR p_expires_at IS NULL THEN
+        ROLLBACK;
         RAISE EXCEPTION 'Required session parameters must not be NULL';
     END IF;
 
     INSERT INTO user_sessions (user_id, token, is_active, login_at, expires_at)
     VALUES (p_user_id, p_token, TRUE, NOW(), p_expires_at);
+
+    COMMIT;
 END;
 $$;
 
@@ -59,6 +65,7 @@ LANGUAGE plpgsql
 AS $$
 BEGIN
     IF p_token IS NULL THEN
+        ROLLBACK;
         RAISE EXCEPTION 'Token must not be NULL';
     END IF;
 
@@ -69,8 +76,11 @@ BEGIN
     WHERE token = p_token AND is_active = TRUE;
 
     IF NOT FOUND THEN
+        ROLLBACK;
         RAISE EXCEPTION 'Active session not found or already logged out';
     END IF;
+
+    COMMIT;
 END;
 $$;
 

@@ -79,6 +79,7 @@ LANGUAGE plpgsql
 AS $$
 BEGIN
     IF p_name IS NULL OR p_category IS NULL OR p_brand IS NULL OR p_price IS NULL OR p_stock_quantity IS NULL THEN
+        ROLLBACK;
         RAISE EXCEPTION 'Required parameters must not be NULL';
     END IF;
 
@@ -86,6 +87,8 @@ BEGIN
 
     INSERT INTO alat_musik (name, category, brand, price, stock_quantity)
     VALUES (p_name, p_category, p_brand, p_price, p_stock_quantity);
+
+    COMMIT;
 END;
 $$;
 
@@ -94,6 +97,7 @@ LANGUAGE plpgsql
 AS $$
 BEGIN
     IF p_id IS NULL THEN
+        ROLLBACK;
         RAISE EXCEPTION 'Required parameters must not be NULL';
     END IF;
 
@@ -101,8 +105,11 @@ BEGIN
     WHERE alat_musik.id = p_id;
 
     IF NOT FOUND THEN
+        ROLLBACK;
         RAISE EXCEPTION 'Alat musik with ID % not found', p_id;
     END IF;
+
+    COMMIT;
 END;
 $$;
 
@@ -129,7 +136,10 @@ BEGIN
     WHERE id = p_id;
 
     IF NOT FOUND THEN
+        ROLLBACK;
         RAISE EXCEPTION 'Alat musik with ID % not found', p_id;
     END IF;
+
+    COMMIT;
 END;
 $$;
