@@ -42,8 +42,23 @@ export async function loginUser(data: LoginDto): Promise<LoginResponse> {
 
 	const { password: _, ...publicUser } = user;
 	const token = await generateToken(user.id, user.email, user.role);
+	const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+	await AuthRepository.createUserSession(user.id, token, expiresAt);
 
 	return { user: publicUser, token };
+}
+
+export async function logoutUser(token?: string): Promise<void> {
+	if (!token) {
+		throw new UnauthorizedError("Unauthorized: Missing token");
+	}
+
+	await AuthRepository.logoutUserSession(token);
+}
+
+export async function getAllSessions() {
+	return await AuthRepository.findAllSessions();
 }
 
 export function getAuthUser(req: Request) {

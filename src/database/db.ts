@@ -8,3 +8,30 @@ export const sql = new SQL({
 	password: process.env.POSTGRES_PASSWORD ?? process.env.DB_PASSWORD,
 	database: process.env.POSTGRES_DB ?? process.env.DB_NAME ?? "toko_alat_musik",
 });
+
+export type ReservedSQL = Awaited<ReturnType<typeof sql.reserve>>;
+
+/**
+ * Executes a callback inside an explicit PostgreSQL transaction
+ * (`BEGIN` -> callback -> `COMMIT`, or `ROLLBACK` on error).
+ */
+export async function withTransaction<T>(
+	fn: (tx: ReservedSQL) => Promise<T>,
+): Promise<T> {
+	const tx = await sql.reserve();
+	try {
+		await tx`BEGIN`;
+		const result = await fn(tx);
+		await tx`COMMIT`;
+		return result;
+	} catch (error) {
+		try {
+			await tx`ROLLBACK`;
+		} catch (rollbackError) {
+			console.error("Failed to rollback transaction:", rollbackError);
+		}
+		throw error;
+	} finally {
+		tx.release();
+	}
+}

@@ -96,3 +96,22 @@ INNER JOIN orders ON order_details.order_id = orders.id
 INNER JOIN users ON orders.user_id = users.id
 INNER JOIN alat_musik ON order_details.alat_id = alat_musik.id
 ORDER BY order_details.id ASC;
+
+CREATE OR REPLACE VIEW vw_user_sessions AS
+SELECT
+    user_sessions.id AS session_id,
+    users.id AS user_id,
+    users.name,
+    users.email,
+    users.role,
+    user_sessions.is_active,
+    CASE
+        WHEN user_sessions.is_active = TRUE AND user_sessions.expires_at > NOW() THEN 'Logged In'
+        ELSE 'Logged Out'
+    END AS status,
+    user_sessions.login_at,
+    user_sessions.logout_at,
+    user_sessions.expires_at
+FROM user_sessions
+INNER JOIN users ON user_sessions.user_id = users.id
+ORDER BY user_sessions.id DESC;

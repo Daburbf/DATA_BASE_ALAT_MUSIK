@@ -1,5 +1,5 @@
 import { loginSchema, registerSchema } from "@models/auth.model";
-import { getAuthUser, loginUser, registerUser } from "@services/auth.service";
+import { getAllSessions, getAuthUser, loginUser, logoutUser, registerUser } from "@services/auth.service";
 import { ValidationError } from "@app-types/app-error";
 import { asyncHandler } from "@lib/async-handler";
 import type { Request, Response } from "express";
@@ -42,5 +42,24 @@ export const getProfile = asyncHandler(async (req: Request, res: Response) => {
       success: true,
       message: "Get profile success",
       data: user,
+   });
+});
+
+export const logout = asyncHandler(async (req: Request, res: Response) => {
+   await logoutUser(req.token);
+
+   res.status(200).json({
+      success: true,
+      message: "Logout success",
+   });
+});
+
+export const listSessions = asyncHandler(async (_req: Request, res: Response) => {
+   const sessions = await getAllSessions();
+
+   res.status(200).json({
+      success: true,
+      message: "Get user sessions success",
+      data: sessions,
    });
 });

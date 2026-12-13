@@ -29,6 +29,11 @@ BEFORE INSERT ON order_details
 FOR EACH ROW
 EXECUTE FUNCTION set_timestamps_on_new_data();
 
+CREATE OR REPLACE TRIGGER trigger_set_timestamps_user_sessions
+BEFORE INSERT ON user_sessions
+FOR EACH ROW
+EXECUTE FUNCTION set_timestamps_on_new_data();
+
 CREATE OR REPLACE FUNCTION set_updated_at_on_updated_data()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -56,6 +61,11 @@ EXECUTE FUNCTION set_updated_at_on_updated_data();
 
 CREATE OR REPLACE TRIGGER trigger_set_updated_at_order_details
 BEFORE UPDATE ON order_details
+FOR EACH ROW
+EXECUTE FUNCTION set_updated_at_on_updated_data();
+
+CREATE OR REPLACE TRIGGER trigger_set_updated_at_user_sessions
+BEFORE UPDATE ON user_sessions
 FOR EACH ROW
 EXECUTE FUNCTION set_updated_at_on_updated_data();
 
