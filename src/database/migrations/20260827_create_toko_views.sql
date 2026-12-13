@@ -54,29 +54,6 @@ GROUP BY
     EXTRACT(MONTH FROM orders.order_date)
 ORDER BY year DESC, month DESC;
 
-CREATE OR REPLACE VIEW vw_top_selling_alat_musik AS
-SELECT
-    alat_musik.id AS alat_id,
-    alat_musik.name,
-    alat_musik.category,
-    alat_musik.brand,
-    alat_musik.price,
-    alat_musik.stock_quantity AS remaining_stock,
-    COALESCE(SUM(order_details.quantity), 0) AS total_sold,
-    COALESCE(SUM(order_details.quantity * order_details.price), 0) AS total_revenue
-FROM alat_musik
-LEFT JOIN order_details
-    ON alat_musik.id = order_details.alat_id
-GROUP BY
-    alat_musik.id,
-    alat_musik.name,
-    alat_musik.category,
-    alat_musik.brand,
-    alat_musik.price,
-    alat_musik.stock_quantity
-ORDER BY total_sold DESC
-LIMIT 5;
-
 CREATE OR REPLACE VIEW vw_order_details AS
 SELECT
     order_details.id AS order_detail_id,

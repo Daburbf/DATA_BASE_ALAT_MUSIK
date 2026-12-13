@@ -24,14 +24,29 @@
   ],
   "pgsql.connections": [
     {
+      "id": "B04E1632-C436-45E6-8C5A-B47165D1988A",
+      "groupId": "C6832B2F-C884-4164-BB1B-B2E1ED668125",
+      "authenticationType": "SqlLogin",
+      "connectTimeout": 15,
+      "applicationName": "vscode-pgsql",
+      "clientEncoding": "utf8",
+      "sslmode": "disable",
+      "savePassword": true,
+      "sslRootCertMode": "none",
       "profileName": "toko-alat-musik (lokal)",
       "server": "localhost",
       "port": "5432",
       "database": "toko_alat_musik",
-      "authenticationType": "SqlLogin",
       "user": "toko_user",
       "password": "",
-      "sslmode": "disable"
+      "expiresOn": 0,
+      "profileSource": 0,
+      "sshPassword": "",
+      "displayName": "toko-alat-musik (lokal)",
+      "profileOrigin": "unknown",
+      "legacyCredentialBlocks": {
+        "database": true
+      }
     }
   ]
 }

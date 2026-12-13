@@ -43,7 +43,6 @@ Server akan aktif di `http://localhost:3000`.
   - [x] `DELETE /:id` – Batalkan pesanan & kembalikan stok (menggunakan procedure `process_order_cancel` dengan `FOR UPDATE`)
 - [x] **Reports & Analytics Module** (`/api/v1/reports`)
   - [x] `GET /revenue` – Laporan ringkasan pendapatan bulanan (Admin only, via `vw_monthly_revenue_summary`)
-  - [x] `GET /top-selling` – Laporan 5 alat musik terlaris (via `vw_top_selling_alat_musik`)
 
 ---
 ## SQL Programming & Database Features
@@ -70,7 +69,6 @@ Server akan aktif di `http://localhost:3000`.
   - `vw_all_alat_musik`
   - `vw_all_orders`
   - `vw_monthly_revenue_summary`
-  - `vw_top_selling_alat_musik`
 - [x] **Triggers**:
   - `trigger_set_timestamps_*` (Mengisi `created_at` dan `updated_at` otomatis pada INSERT)
   - `trigger_set_updated_at_*` (Memperbarui `updated_at` otomatis pada UPDATE)

@@ -10,16 +10,4 @@ export const monthlyRevenueSummarySchema = z.object({
 	avg_order_value: z.coerce.number(),
 });
 
-export const topSellingAlatMusikReportSchema = z.object({
-	alat_id: z.number(),
-	name: z.string(),
-	category: z.string(),
-	brand: z.string(),
-	price: z.coerce.number(),
-	remaining_stock: z.coerce.number(),
-	total_sold: z.coerce.number(),
-	total_revenue: z.coerce.number(),
-});
-
 export type MonthlyRevenueSummary = z.infer<typeof monthlyRevenueSummarySchema>;
-export type TopSellingAlatMusikReport = z.infer<typeof topSellingAlatMusikReportSchema>;

@@ -524,32 +524,6 @@
             "description": "Admin only. Laporan ringkasan pendapatan bulanan dari view vw_monthly_revenue_summary."
           },
           "response": []
-        },
-        {
-          "name": "Top Selling Alat Musik",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
-                  "const json = pm.response.json();",
-                  "pm.test('Top selling report returned', () => {",
-                  "    pm.expect(json.success).to.eql(true);",
-                  "    pm.expect(json.data).to.be.an('array').that.is.not.empty;",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/reports/top-selling", "host": ["{{baseUrl}}"], "path": ["reports", "top-selling"] },
-            "description": "Laporan top 5 alat musik terlaris dari view vw_top_selling_alat_musik."
-          },
-          "response": []
         }
       ]
     }
