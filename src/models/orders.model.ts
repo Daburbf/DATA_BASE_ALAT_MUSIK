@@ -1,3 +1,9 @@
+/**
+ * FILE: src/models/orders.model.ts
+ * TUJUAN: Schema Zod dan tipe untuk order, order detail, dan payload checkout.
+ * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+ */
+
 import { z } from "zod";
 
 export const orderSchema = z.object({
@@ -45,6 +51,7 @@ export const orderDetailSchema = z.object({
 export const orderRawRowSchema = z.object({
 	order_id: z.number(),
 	user_id: z.number(),
+	customer_name: z.string().nullable(),
 	email: z.string(),
 	order_date: z.union([z.string(), z.date()]),
 	order_detail_id: z.number().nullable(),
@@ -58,8 +65,9 @@ export const orderRawRowSchema = z.object({
 export const orderWithDetailsSchema = z.object({
 	order_id: z.number(),
 	user_id: z.number(),
-	order_date: z.union([z.string(), z.date()]),
+	customer_name: z.string().nullable(),
 	email: z.string(),
+	order_date: z.union([z.string(), z.date()]),
 
 	items: z.array(
 		z.object({
@@ -101,6 +109,7 @@ export const orderIdParamSchema = z.object({
 export type Order = {
 	order_id: number;
 	user_id: number;
+	customer_name: string | null;
 	email: string;
 	order_date: string | Date;
 	total_items: number;
@@ -112,3 +121,5 @@ export type OrderWithDetails = z.infer<typeof orderWithDetailsSchema>;
 export type CreateOrderItemDto = z.infer<typeof createOrderItemSchema>;
 export type CreateOrderDto = z.infer<typeof createOrderSchema>;
 export type OrderIdParams = z.infer<typeof orderIdParamSchema>;
+
+// [TANDA TAMBAH MODEL ORDER] Tambahkan schema/tipe order baru di atas baris ini.

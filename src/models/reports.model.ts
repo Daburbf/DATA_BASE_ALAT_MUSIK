@@ -1,3 +1,9 @@
+/**
+ * FILE: src/models/reports.model.ts
+ * TUJUAN: Schema dan tipe untuk ringkasan pendapatan bulanan.
+ * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+ */
+
 import { z } from "zod";
 
 export const monthlyRevenueSummarySchema = z.object({
@@ -11,3 +17,5 @@ export const monthlyRevenueSummarySchema = z.object({
 });
 
 export type MonthlyRevenueSummary = z.infer<typeof monthlyRevenueSummarySchema>;
+
+// [TANDA TAMBAH MODEL REPORT] Tambahkan schema/tipe laporan baru di atas baris ini.

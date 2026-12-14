@@ -1,3 +1,9 @@
+/**
+ * FILE: src/middlewares/rbac.middleware.ts
+ * TUJUAN: Middleware otorisasi berbasis role (RBAC).
+ * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+ */
+
 import { AppError } from "@app-types/app-error";
 import type { NextFunction, Request, Response } from "express";
 
@@ -19,3 +25,5 @@ export function authorize(...allowedRoles: string[]) {
 		next();
 	};
 }
+
+// [TANDA TAMBAH MIDDLEWARE RBAC] Tambahkan aturan role baru di atas baris ini.

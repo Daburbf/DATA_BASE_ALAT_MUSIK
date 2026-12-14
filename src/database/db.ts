@@ -1,3 +1,9 @@
+/**
+ * FILE: src/database/db.ts
+ * TUJUAN: Koneksi PostgreSQL memakai Bun SQL dan helper transaksi withTransaction.
+ * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+ */
+
 import { SQL } from "bun";
 
 export const sql = new SQL({
@@ -35,3 +41,5 @@ export async function withTransaction<T>(
 		tx.release();
 	}
 }
+
+// [TANDA TAMBAH HELPER DATABASE] Tambahkan helper database baru di atas baris ini.

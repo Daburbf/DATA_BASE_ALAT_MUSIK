@@ -1,3 +1,9 @@
+/**
+ * FILE: src/repositories/auth.repository.ts
+ * TUJUAN: Akses database auth: function/procedure users dan user_sessions.
+ * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+ */
+
 import type { User } from "@models/users.model";
 import { sql } from "../database/db";
 
@@ -9,6 +15,9 @@ export async function findUserByEmail(email: string): Promise<User | null> {
 export interface UserSession {
 	id: number;
 	user_id: number;
+	name: string | null;
+	email: string;
+	role: string;
 	token: string;
 	is_active: boolean;
 	login_at: Date;
@@ -29,8 +38,15 @@ export interface UserSessionView {
 	expires_at: Date;
 }
 
-export async function createUser(email: string, hashedPassword: string): Promise<void> {
-	await sql`CALL register_user(${email}, ${hashedPassword})`;
+export async function createUser(
+	name: string,
+	email: string,
+	hashedPassword: string,
+): Promise<number> {
+	const [result] = await sql<{ p_user_id: number }[]>`
+		CALL register_user(${name}, ${email}, ${hashedPassword}, NULL)
+	`;
+	return result!.p_user_id;
 }
 
 export async function createUserSession(
@@ -53,3 +69,5 @@ export async function findActiveSessionByToken(token: string): Promise<UserSessi
 export async function findAllSessions(): Promise<UserSessionView[]> {
 	return await sql<UserSessionView[]>`SELECT * FROM vw_user_sessions`;
 }
+
+// [TANDA TAMBAH QUERY AUTH] Tambahkan pemanggilan function/procedure auth baru di atas baris ini.

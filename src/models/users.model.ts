@@ -1,3 +1,9 @@
+/**
+ * FILE: src/models/users.model.ts
+ * TUJUAN: Schema Zod dan tipe untuk user serta public user.
+ * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+ */
+
 import { z } from "zod";
 
 export const userSchema = z.object({
@@ -56,3 +62,5 @@ export type PublicUser = z.infer<typeof publicUserSchema>;
 export type CreateUserDto = z.infer<typeof createUserSchema>;
 export type UpdateUserDto = z.infer<typeof updateUserSchema>;
 export type UserIdParams = z.infer<typeof userIdParamSchema>;
+
+// [TANDA TAMBAH MODEL USER] Tambahkan schema/tipe user baru di atas baris ini.

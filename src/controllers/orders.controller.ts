@@ -1,3 +1,9 @@
+/**
+ * FILE: src/controllers/orders.controller.ts
+ * TUJUAN: Controller pesanan: list/detail, checkout, dan pembatalan.
+ * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+ */
+
 import { createOrderSchema, orderIdParamSchema } from "@models/orders.model";
 import { ValidationError } from "@app-types/app-error";
 import { getAuthUser } from "@services/auth.service";
@@ -49,11 +55,12 @@ export const checkoutOrderHandler = asyncHandler(async (req: Request, res: Respo
 	}
 
 	const user = getAuthUser(req);
-	await checkoutOrder(user.userId, result.data);
+	const orderId = await checkoutOrder(user.userId, result.data);
 
 	res.status(201).json({
 		success: true,
 		message: "Checkout successful",
+		data: { order_id: orderId },
 	});
 });
 
@@ -65,10 +72,12 @@ export const cancelOrderHandler = asyncHandler(async (req: Request, res: Respons
 	}
 
 	const user = getAuthUser(req);
-	await cancelOrder(user.userId, result.data.id, user.role);
+	const message = await cancelOrder(user.userId, result.data.id, user.role);
 
 	res.status(200).json({
 		success: true,
-		message: "Order canceled successfully",
+		message,
 	});
 });
+
+// [TANDA TAMBAH CONTROLLER ORDER] Tambahkan handler order baru di atas baris ini.

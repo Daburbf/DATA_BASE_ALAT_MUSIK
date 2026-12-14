@@ -1,3 +1,9 @@
+/**
+ * FILE: src/controllers/alat-musik.controller.ts
+ * TUJUAN: Controller alat musik: validasi request lalu panggil service CRUD.
+ * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+ */
+
 import {
 	alatMusikIdParamSchema,
 	createAlatMusikSchema,
@@ -85,10 +91,12 @@ export const destroy = asyncHandler(async (req: Request, res: Response) => {
 		throw new ValidationError("Invalid alat musik ID");
 	}
 
-	await deleteAlatMusik(result.data.id);
+	const message = await deleteAlatMusik(result.data.id);
 
 	res.status(200).json({
 		success: true,
-		message: "Delete alat musik success",
+		message,
 	});
 });
+
+// [TANDA TAMBAH CONTROLLER ALAT MUSIK] Tambahkan handler alat musik baru di atas baris ini.

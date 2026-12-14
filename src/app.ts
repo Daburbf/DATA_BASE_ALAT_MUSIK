@@ -1,3 +1,9 @@
+/**
+ * FILE: src/app.ts
+ * TUJUAN: Entry point Express: middleware global, router /api/v1, handler 404, dan error handler.
+ * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+ */
+
 import type { Request, Response } from "express";
 import express from "express";
 import { errorHandler, notFoundHandler } from "@middlewares/error.middleware";
@@ -30,3 +36,5 @@ app.listen(PORT, () => {
 });
 
 export default app;
+
+// [TANDA TAMBAH GLOBAL] Pasang middleware/router global baru di atas baris ini.

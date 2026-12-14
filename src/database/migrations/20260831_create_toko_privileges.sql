@@ -1,5 +1,12 @@
+-- ============================================================================
+-- FILE   : src/database/migrations/20260831_create_toko_privileges.sql
+-- TUJUAN : Role database, grant/revoke, dan default privileges untuk object SQL.
+-- PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+-- ============================================================================
+
 DO $$
 BEGIN
+    -- Password lokal proyek: TokoMusik123 (sama dengan .env). Ganti di production.
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'toko_user') THEN
         CREATE USER toko_user WITH PASSWORD 'TokoMusik123';
     END IF;
@@ -23,12 +30,12 @@ REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC;
 REVOKE ALL ON ALL ROUTINES IN SCHEMA public FROM PUBLIC;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM PUBLIC;
 
-GRANT SELECT ON vw_all_alat_musik, vw_all_orders, vw_order_details TO pelanggan_role;
+GRANT SELECT ON vw_all_alat_musik, vw_active_alat_musik, vw_all_orders, vw_order_details TO pelanggan_role;
 GRANT EXECUTE ON FUNCTION get_alat_musik_by_id(INT) TO pelanggan_role;
 GRANT EXECUTE ON FUNCTION get_order_by_id(INT) TO pelanggan_role;
 GRANT EXECUTE ON FUNCTION get_orders_by_user_id(INT) TO pelanggan_role;
-GRANT EXECUTE ON PROCEDURE process_order_checkout(INT, JSONB) TO pelanggan_role;
-GRANT EXECUTE ON PROCEDURE process_order_cancel(INT, INT) TO pelanggan_role;
+GRANT EXECUTE ON PROCEDURE process_order_checkout(INT, JSONB, INT) TO pelanggan_role;
+GRANT EXECUTE ON PROCEDURE process_order_cancel(INT, INT, VARCHAR) TO pelanggan_role;
 GRANT EXECUTE ON PROCEDURE create_user_session(INT, VARCHAR, TIMESTAMP) TO pelanggan_role;
 GRANT EXECUTE ON PROCEDURE logout_user_session(VARCHAR) TO pelanggan_role;
 GRANT EXECUTE ON FUNCTION get_active_session_by_token(VARCHAR) TO pelanggan_role;
@@ -61,3 +68,5 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public
 
 ALTER DEFAULT PRIVILEGES IN SCHEMA public
     GRANT EXECUTE ON ROUTINES TO admin_role;
+
+-- [TANDA TAMBAH GRANT] Tambahkan grant/revoke untuk object baru di atas baris ini.

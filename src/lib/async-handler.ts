@@ -1,3 +1,9 @@
+/**
+ * FILE: src/lib/async-handler.ts
+ * TUJUAN: Wrapper handler async agar error diteruskan ke Express error handler.
+ * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+ */
+
 import type { NextFunction, Request, Response } from "express";
 
 type AsyncHandler = (req: Request, res: Response, next: NextFunction) => Promise<unknown>;

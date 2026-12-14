@@ -1,3 +1,9 @@
+-- ============================================================================
+-- FILE   : src/database/migrations/20260825_create_toko_triggers.sql
+-- TUJUAN : Trigger otomatis untuk timestamp dan validasi stok alat musik.
+-- PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+-- ============================================================================
+
 CREATE OR REPLACE FUNCTION set_timestamps_on_new_data()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -85,3 +91,5 @@ CREATE OR REPLACE TRIGGER trigger_alat_musik_before_update
 BEFORE UPDATE ON alat_musik
 FOR EACH ROW
 EXECUTE FUNCTION validate_stock_change();
+
+-- [TANDA TAMBAH TRIGGER] Tambahkan trigger baru di atas baris ini.

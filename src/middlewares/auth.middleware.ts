@@ -1,3 +1,9 @@
+/**
+ * FILE: src/middlewares/auth.middleware.ts
+ * TUJUAN: Middleware autentikasi: verifikasi JWT dan validasi sesi aktif di database.
+ * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+ */
+
 import { AppError } from "@app-types/app-error";
 import * as AuthRepository from "@repositories/auth.repository";
 import type { NextFunction, Request, Response } from "express";
@@ -25,10 +31,20 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
 			return next(new AppError("Unauthorized: Session expired or logged out", 401));
 		}
 
+		// Role dan identitas selalu diambil ulang dari database, bukan dari token,
+		// supaya perubahan role atau user yang sudah dihapus langsung berlaku.
+		if (
+			payload.userId !== activeSession.user_id ||
+			payload.role !== activeSession.role
+		) {
+			return next(new AppError("Unauthorized: Session is no longer valid", 401));
+		}
+
 		req.user = {
-			userId: payload.userId as number,
-			email: payload.email as string,
-			role: payload.role as string,
+			userId: activeSession.user_id,
+			name: activeSession.name,
+			email: activeSession.email,
+			role: activeSession.role,
 		};
 		req.token = token;
 
@@ -37,3 +53,5 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
 		next(new AppError("Unauthorized: Invalid or expired token", 401));
 	}
 }
+
+// [TANDA TAMBAH MIDDLEWARE AUTH] Tambahkan aturan autentikasi baru di atas baris ini.

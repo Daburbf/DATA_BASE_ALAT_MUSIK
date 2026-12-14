@@ -10,6 +10,14 @@ Manajemen Basis Data (IF2514504) — **Bun**, **TypeScript**, **Express**, and *
 bun install
 ```
 
+### Environment
+Salin contoh environment, lalu isi `JWT_SECRET`:
+
+```bash
+cp .env.example .env
+bun -e "console.log(crypto.randomUUID().replaceAll('-', '') + crypto.randomUUID().replaceAll('-', ''))"
+```
+
 ### Run Database Migrations
 ```bash
 bun run migrate
@@ -22,23 +30,47 @@ bun dev
 
 Server akan aktif di `http://localhost:3000`.
 
+### Koneksi PostgreSQL
+| Pengaturan | Nilai |
+|---|---|
+| Host | `localhost` |
+| Port | `5432` |
+| Database | `toko_alat_musik` |
+| User | `toko_user` |
+| Password | `TokoMusik123` |
+
+Eksekusi lewat `psql`:
+
+```powershell
+$env:PGPASSWORD="TokoMusik123"
+psql -h localhost -p 5432 -U toko_user -d toko_alat_musik
+```
+
+> Password ini hanya untuk pengembangan lokal, jangan dipakai di production.
+
+---
+
+## Struktur Proyek
+Panduan lengkap ada di [`STRUKTUR.md`](STRUKTUR.md): peta folder, peta file SQL, alur request, dan cara menambah procedure/transaksi/endpoint. Setiap file source dan SQL juga punya header `PENANDA STRUKTUR` serta marker `[TANDA TAMBAH ...]` di bagian bawah file.
+
 ---
 ## Task Checklist & Implementation Status
 
 ### Modules & API Endpoints
 - [x] **Auth Module** (`/api/v1/auth`)
-  - [x] `POST /register` – Register customer baru
-  - [x] `POST /login` – Login & penerbitan token JWT
-  - [x] `GET /profile` – Ambil data profil user yang login
+  - [x] `POST /register` – Register customer baru (`name`, `email`, `password`) dan mengembalikan data user
+  - [x] `POST /login` – Login & penerbitan token JWT; login baru mencabut sesi lama akun yang sama
+  - [x] `GET /profile` – Ambil profil user yang login (name, email, role dari database)
+  - [x] `POST /logout` – Menonaktifkan sesi aktif di tabel `user_sessions`
 - [x] **Alat Musik Module** (`/api/v1/alat-musik`)
-  - [x] `GET /` – Get alat musik (menggunakan view `vw_all_alat_musik`, mendukung filter `?category=`)
-  - [x] `GET /:id` – Get detail alat musik by ID (menggunakan function `get_alat_musik_by_id`)
+  - [x] `GET /` – Get alat musik aktif (menggunakan view `vw_active_alat_musik`, mendukung filter `?category=`)
+  - [x] `GET /:id` – Get detail alat musik by ID (menggunakan function `get_alat_musik_by_id`, menyertakan flag `is_active`)
   - [x] `POST /` – Tambah alat musik baru (Admin only, menggunakan procedure `create_alat_musik`)
-  - [x] `PUT /:id` – Update data alat musik (Admin only, menggunakan procedure `update_alat_musik`)
-  - [x] `DELETE /:id` – Hapus alat musik (Admin only, menggunakan procedure `delete_alat_musik`)
+  - [x] `PUT /:id` – Update data alat musik termasuk restore via `is_active: true` (Admin only, menggunakan procedure `update_alat_musik`)
+  - [x] `DELETE /:id` – Hapus alat musik (Admin only, menggunakan procedure `delete_alat_musik`): **soft delete** (`is_active = FALSE`) jika sudah dipakai di `order_details`, **hard delete** jika belum pernah dipakai
 - [x] **Orders Module** (`/api/v1/orders`)
-  - [x] `POST /` – Checkout pesanan (Customer only, concurrency control row locking `FOR UPDATE`, validasi stok & JSONB)
-  - [x] `GET /` – Ambil daftar pesanan (Admin: semua pesanan via `vw_all_orders`, Customer: pesanan milik sendiri via `get_orders_by_user_id`)
+  - [x] `POST /` – Checkout pesanan (Customer only, response berisi `data.order_id`, concurrency control row locking `FOR UPDATE`, validasi stok & JSONB)
+  - [x] `GET /` – Ambil daftar pesanan (Admin: semua pesanan via `vw_all_orders`, Customer: pesanan milik sendiri via `get_orders_by_user_id`, menyertakan `customer_name`)
   - [x] `GET /:id` – Ambil detail pesanan by ID (menggunakan function `get_order_by_id`)
   - [x] `DELETE /:id` – Batalkan pesanan & kembalikan stok (menggunakan procedure `process_order_cancel` dengan `FOR UPDATE`)
 - [x] **Reports & Analytics Module** (`/api/v1/reports`)
@@ -66,9 +98,14 @@ Server akan aktif di `http://localhost:3000`.
   - `process_order_checkout(...)`
   - `process_order_cancel(...)`
 - [x] **Views**:
-  - `vw_all_alat_musik`
+  - `vw_all_alat_musik` (semua alat musik, termasuk yang nonaktif)
+  - `vw_active_alat_musik` (hanya alat musik aktif untuk katalog publik)
   - `vw_all_orders`
   - `vw_monthly_revenue_summary`
+- [x] **Soft Delete & Hard Delete**:
+  - `delete_alat_musik` menonaktifkan baris (`is_active = FALSE`) jika alat musik sudah direferensikan `order_details`, sehingga riwayat pesanan tetap aman.
+  - Baris dihapus permanen (`DELETE`) hanya jika alat musik belum pernah dipakai di pesanan.
+  - Restore dilakukan lewat `update_alat_musik` dengan parameter `p_is_active = TRUE`, atau `PUT /api/v1/alat-musik/:id` dengan body `{ "is_active": true }`.
 - [x] **Triggers**:
   - `trigger_set_timestamps_*` (Mengisi `created_at` dan `updated_at` otomatis pada INSERT)
   - `trigger_set_updated_at_*` (Memperbarui `updated_at` otomatis pada UPDATE)
@@ -94,7 +131,14 @@ Pengujian API menggunakan koleksi Postman yang telah disediakan pada folder `tok
    - `toko-alat-musik-api/toko-alat-musik-local.postman_environment.json`
 2. **Pilih Environment**:
    - Aktifkan environment **toko-alat-musik Local**.
-3. **Autentikasi Otomatis**:
-   - Jalankan request **Auth -> Login Admin** (`admin@tokomusik.com` / `admin123`) untuk menguji role admin.
-   - Jalankan request **Auth -> Login Customer** (`budi@tokomusik.com` / `rahasia123`) untuk menguji role customer.
-   - Script Tests pada request login akan secara otomatis mengisi variable `{{token}}` untuk semua request berikutnya.
+3. **Autentikasi**:
+   - Jalankan **Auth -> Login Admin** (`admin@tokomusik.com` / `admin123`) dan **Auth -> Login Customer** (`budi@tokomusik.com` / `rahasia123`). Urutan bebas karena token disimpan terpisah.
+   - Login Admin mengisi `{{adminToken}}`, Login Customer mengisi `{{customerToken}}`, sedangkan `{{token}}` menyimpan sesi login terakhir untuk endpoint bersama seperti Get Profile dan Logout.
+   - Setiap akun hanya memiliki satu sesi aktif: login ulang akun yang sama otomatis mencabut token lama. Login akun berbeda (admin vs customer) tidak saling mencabut, sehingga keduanya bisa diuji bersamaan.
+4. **Urutan Pengujian**:
+   - **RBAC Test** membuktikan customer tidak bisa membuat alat musik, membuka laporan, melihat sesi, atau membaca pesanan customer lain (403).
+   - **Alat Musik** dijalankan berurutan: Create -> Update -> Delete (hard delete), lalu Soft Delete -> Restore untuk alat musik yang sudah dipakai pesanan.
+   - **Orders** dijalankan berurutan: Order Checkout -> Get My Orders / Get Order Details -> Cancel Order.
+5. **Logout**:
+   - Jalankan **Cleanup -> Logout** paling akhir setelah semua folder selesai.
+   - Request ini mencabut sesi `{{token}}` di database dan membersihkan semua token dari Postman. Sesi akun lain tidak dicabut.

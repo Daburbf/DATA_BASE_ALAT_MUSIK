@@ -1,6 +1,14 @@
+-- ============================================================================
+-- FILE   : src/database/migrations/20260824_create_orders_procedure_function.sql
+-- TUJUAN : Function baca order + procedure checkout/cancel dengan transaksi, validasi stok, dan row locking.
+-- PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+-- ============================================================================
+
 -- get_all_orders() dikonversi menjadi VIEW vw_all_orders
 -- (lihat: 20260827_create_toko_views.sql)
 DROP FUNCTION IF EXISTS get_all_orders();
+
+DROP FUNCTION IF EXISTS get_order_by_id(INT);
 
 CREATE OR REPLACE FUNCTION get_order_by_id(
     p_order_id INT
@@ -8,6 +16,7 @@ CREATE OR REPLACE FUNCTION get_order_by_id(
 RETURNS TABLE (
    order_id INT,
    user_id INT,
+   customer_name VARCHAR,
    email VARCHAR,
    order_date DATE,
    order_detail_id INT,
@@ -24,6 +33,7 @@ BEGIN
         SELECT
             orders.id AS order_id,
             orders.user_id,
+            users.name AS customer_name,
             users.email,
             orders.order_date,
             order_details.id AS order_detail_id,
@@ -44,12 +54,15 @@ BEGIN
 END;
 $$;
 
+DROP FUNCTION IF EXISTS get_orders_by_user_id(INT);
+
 CREATE OR REPLACE FUNCTION get_orders_by_user_id(
     p_user_id INT
 )
 RETURNS TABLE (
     order_id INT,
     user_id INT,
+    customer_name VARCHAR,
     email VARCHAR,
     order_date DATE,
     total_items BIGINT,
@@ -62,6 +75,7 @@ BEGIN
       SELECT
          orders.id AS order_id,
          orders.user_id,
+         users.name AS customer_name,
          users.email,
          orders.order_date,
          COALESCE(SUM(order_details.quantity), 0) AS total_items,
@@ -75,6 +89,7 @@ BEGIN
       GROUP BY
          orders.id,
          orders.user_id,
+         users.name,
          users.email,
          orders.order_date
       ORDER BY orders.id ASC;
@@ -118,14 +133,16 @@ BEGIN
 END;
 $$;
 
+DROP PROCEDURE IF EXISTS process_order_checkout(INT, JSONB);
+
 CREATE OR REPLACE PROCEDURE process_order_checkout(
    p_user_id INT,
-   p_items JSONB
+   p_items JSONB,
+   INOUT p_order_id INT
 )
 LANGUAGE plpgsql
 AS $$
 DECLARE
-   v_order_id INT;
    v_item RECORD;
    v_alat alat_musik;
 BEGIN
@@ -138,7 +155,7 @@ BEGIN
 
    INSERT INTO orders (user_id, order_date)
    VALUES (p_user_id, CURRENT_DATE)
-   RETURNING orders.id INTO v_order_id;
+   RETURNING orders.id INTO p_order_id;
 
    FOR v_item IN
       SELECT
@@ -158,16 +175,19 @@ BEGIN
       WHERE id = v_item.alat_id;
 
       INSERT INTO order_details (order_id, alat_id, quantity, price)
-      VALUES (v_order_id, v_item.alat_id, v_item.quantity, v_alat.price);
+      VALUES (p_order_id, v_item.alat_id, v_item.quantity, v_alat.price);
    END LOOP;
 
    COMMIT;
 END;
 $$;
 
+DROP PROCEDURE IF EXISTS process_order_cancel(INT, INT);
+
 CREATE OR REPLACE PROCEDURE process_order_cancel(
    p_user_id INT,
-   p_order_id INT
+   p_order_id INT,
+   INOUT p_result VARCHAR
 )
 LANGUAGE plpgsql
 AS $$
@@ -202,5 +222,9 @@ BEGIN
    WHERE orders.id = p_order_id;
 
    COMMIT;
+
+   p_result := 'Order ' || p_order_id || ' canceled successfully';
 END;
 $$;
+
+-- [TANDA TAMBAH PROCEDURE/TRANSAKSI ORDER] Tambahkan function/procedure/transaksi order baru di atas baris ini.

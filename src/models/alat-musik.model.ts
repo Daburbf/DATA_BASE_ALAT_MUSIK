@@ -1,3 +1,9 @@
+/**
+ * FILE: src/models/alat-musik.model.ts
+ * TUJUAN: Schema Zod dan tipe untuk alat musik, create, update, dan parameter ID.
+ * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+ */
+
 import { z } from "zod";
 
 export const alatMusikSchema = z.object({
@@ -31,12 +37,15 @@ export const alatMusikSchema = z.object({
 		.int()
 		.min(0, "Stock quantity cannot be negative"),
 
+	is_active: z.boolean(),
+
 	updated_at: z.date().optional(),
 	created_at: z.date().optional(),
 });
 
 export const createAlatMusikSchema = alatMusikSchema.omit({
 	id: true,
+	is_active: true,
 	updated_at: true,
 	created_at: true,
 });
@@ -56,3 +65,5 @@ export type AlatMusik = z.infer<typeof alatMusikSchema>;
 export type CreateAlatMusikDto = z.infer<typeof createAlatMusikSchema>;
 export type UpdateAlatMusikDto = z.infer<typeof updateAlatMusikSchema>;
 export type AlatMusikIdParams = z.infer<typeof alatMusikIdParamSchema>;
+
+// [TANDA TAMBAH MODEL ALAT MUSIK] Tambahkan schema/tipe alat musik baru di atas baris ini.

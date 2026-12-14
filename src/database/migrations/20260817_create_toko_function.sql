@@ -1,3 +1,9 @@
+-- ============================================================================
+-- FILE   : src/database/migrations/20260817_create_toko_function.sql
+-- TUJUAN : Function read-only untuk menghitung total pendapatan per bulan.
+-- PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+-- ============================================================================
+
 CREATE OR REPLACE FUNCTION get_total_revenue_by_month(
     p_year INT,
     p_month INT
@@ -19,3 +25,5 @@ BEGIN
     RETURN COALESCE(total_revenue, 0);
 END;
 $$;
+
+-- [TANDA TAMBAH FUNCTION] Tambahkan function baru di atas baris ini, lalu daftarkan grant-nya di 20260831_create_toko_privileges.sql.

@@ -2,14 +2,15 @@
   "info": {
     "name": "toko-alat-musik-api",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "REST API Toko Alat Musik - Manajemen Basis Data (IF2514504).\n\nPetunjuk Penggunaan:\n1. Buka Postman -> Import -> Pilih file ini & environment `toko-alat-musik Local`.\n2. Jalankan Auth -> 'Login Admin' dan/atau 'Login Customer'. Script Tests otomatis menyimpan token ke variabel `{{token}}`, `{{adminToken}}`, dan `{{customerToken}}`.\n3. Endpoint Admin menggunakan `{{adminToken}}`, endpoint khusus Customer menggunakan `{{customerToken}}`, dan endpoint bersama menggunakan `{{token}}`.\n4. Base URL: `http://localhost:3000/api/v1`."
+    "description": "REST API Toko Alat Musik - Manajemen Basis Data (IF2514504).\n\nAlur pengujian yang disarankan:\n1. Import collection ini dan environment `toko-alat-musik Local`.\n2. Jalankan Auth -> Login Admin dan Auth -> Login Customer. Urutan bebas karena token tiap role disimpan terpisah.\n3. Endpoint admin memakai `{{adminToken}}`, endpoint customer memakai `{{customerToken}}`, dan endpoint bersama (Get Profile/Logout) memakai `{{token}}` yaitu sesi login terakhir.\n4. Folder RBAC Test membuktikan customer tidak bisa membuat alat musik, membuka laporan, melihat sesi, atau membaca pesanan customer lain.\n5. Jalankan folder Alat Musik berurutan (Create -> Update -> Delete) karena memakai `{{createdAlatId}}`.\n6. Jalankan Order Checkout sebelum Get My Orders / Get Order Details / Cancel Order karena memakai `{{createdOrderId}}`.\n7. Jalankan folder Cleanup -> Logout paling akhir. Logout mencabut sesi `{{token}}` di database lalu membersihkan semua token dari Postman.\n\nCatatan sesi: login dan logout per akun bersifat independen; login baru untuk akun yang sama mencabut token lama akun tersebut (satu sesi aktif per akun). Login sebagai admin tidak menghapus sesi customer yang sedang aktif."
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
     { "key": "token", "value": "" },
     { "key": "adminToken", "value": "" },
     { "key": "customerToken", "value": "" },
-    { "key": "createdAlatId", "value": "10" }
+    { "key": "createdAlatId", "value": "" },
+    { "key": "createdOrderId", "value": "" }
   ],
   "item": [
     {
@@ -25,7 +26,13 @@
                 "exec": [
                   "pm.test('Status code is 201 Created', () => pm.response.to.have.status(201));",
                   "const json = pm.response.json();",
-                  "pm.test('Register success is true', () => pm.expect(json.success).to.eql(true));"
+                  "pm.test('Registered user returned', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data.id).to.be.a('number');",
+                  "    pm.expect(json.data.name).to.be.a('string').and.not.empty;",
+                  "    pm.expect(json.data.email).to.be.a('string').and.not.empty;",
+                  "    pm.expect(json.data.role).to.eql('customer');",
+                  "});"
                 ]
               }
             }
@@ -36,10 +43,10 @@
             "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"pelangganbaru@mail.com\",\n  \"password\": \"rahasia123\",\n  \"confirmPassword\": \"rahasia123\"\n}",
+              "raw": "{\n  \"name\": \"Pelanggan Baru\",\n  \"email\": \"pelanggan{{$timestamp}}@mail.com\",\n  \"password\": \"rahasia123\",\n  \"confirmPassword\": \"rahasia123\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "description": "Mendaftarkan user baru dengan role customer."
+            "description": "Mendaftarkan user baru dengan role customer. Field name ikut disimpan; kalau kosong, nama diambil dari bagian depan email."
           },
           "response": []
         },
@@ -53,16 +60,18 @@
                 "exec": [
                   "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
                   "const json = pm.response.json();",
-                  "pm.test('Admin token returned', () => {",
+                  "pm.test('Admin session returned', () => {",
                   "    pm.expect(json.success).to.eql(true);",
                   "    pm.expect(json.data.token).to.be.a('string').and.not.empty;",
                   "    pm.expect(json.data.user.role).to.eql('admin');",
+                  "    pm.expect(json.data.user.name).to.be.a('string').and.not.empty;",
+                  "    pm.expect(json.data.user.created_at).to.not.be.null;",
                   "});",
                   "if (json && json.data && json.data.token) {",
                   "    pm.collectionVariables.set('token', json.data.token);",
                   "    pm.collectionVariables.set('adminToken', json.data.token);",
-                  "    try { pm.environment.set('token', json.data.token); } catch (e) {}",
-                  "    try { pm.environment.set('adminToken', json.data.token); } catch (e) {}",
+                  "    pm.environment.set('token', json.data.token);",
+                  "    pm.environment.set('adminToken', json.data.token);",
                   "}"
                 ]
               }
@@ -77,7 +86,7 @@
               "raw": "{\n  \"email\": \"admin@tokomusik.com\",\n  \"password\": \"admin123\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "description": "Login sebagai Admin. Token otomatis disimpan ke {{token}} dan {{adminToken}}."
+            "description": "Login Admin. Token disimpan ke {{adminToken}} untuk seluruh endpoint admin dan juga menjadi {{token}} (sesi login terakhir)."
           },
           "response": []
         },
@@ -91,16 +100,17 @@
                 "exec": [
                   "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
                   "const json = pm.response.json();",
-                  "pm.test('Customer token returned', () => {",
+                  "pm.test('Customer session returned', () => {",
                   "    pm.expect(json.success).to.eql(true);",
                   "    pm.expect(json.data.token).to.be.a('string').and.not.empty;",
                   "    pm.expect(json.data.user.role).to.eql('customer');",
+                  "    pm.expect(json.data.user.name).to.be.a('string').and.not.empty;",
                   "});",
                   "if (json && json.data && json.data.token) {",
                   "    pm.collectionVariables.set('token', json.data.token);",
                   "    pm.collectionVariables.set('customerToken', json.data.token);",
-                  "    try { pm.environment.set('token', json.data.token); } catch (e) {}",
-                  "    try { pm.environment.set('customerToken', json.data.token); } catch (e) {}",
+                  "    pm.environment.set('token', json.data.token);",
+                  "    pm.environment.set('customerToken', json.data.token);",
                   "}"
                 ]
               }
@@ -115,7 +125,7 @@
               "raw": "{\n  \"email\": \"budi@tokomusik.com\",\n  \"password\": \"rahasia123\"\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "description": "Login sebagai Customer (Budi). Token otomatis disimpan ke {{token}} dan {{customerToken}}."
+            "description": "Login Customer (Budi). Token disimpan ke {{customerToken}} untuk endpoint customer dan juga menjadi {{token}}. Sesi admin tetap aktif dan tetap bisa dipakai lewat {{adminToken}}; login akun berbeda tidak saling mencabut."
           },
           "response": []
         },
@@ -131,7 +141,8 @@
                   "const json = pm.response.json();",
                   "pm.test('Profile data present', () => {",
                   "    pm.expect(json.success).to.eql(true);",
-                  "    pm.expect(json.data.email).to.be.a('string');",
+                  "    pm.expect(json.data.email).to.be.a('string').and.not.empty;",
+                  "    pm.expect(json.data.name).to.be.a('string').and.not.empty;",
                   "});"
                 ]
               }
@@ -141,40 +152,69 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
             "url": { "raw": "{{baseUrl}}/auth/profile", "host": ["{{baseUrl}}"], "path": ["auth", "profile"] },
-            "description": "Melihat profil pengguna yang sedang login."
+            "description": "Melihat profil sesi login terakhir ({{token}}). Data diambil ulang dari database, termasuk name dan role."
           },
           "response": []
-        },
+        }
+      ]
+    },
+    {
+      "name": "RBAC Test",
+      "item": [
         {
-          "name": "Logout",
+          "name": "Customer Create Alat Musik (expect 403)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Status code is 403 Forbidden', () => pm.response.to.have.status(403));",
                   "const json = pm.response.json();",
-                  "pm.test('Logout success', () => {",
-                  "    pm.expect(json.success).to.eql(true);",
-                  "});",
-                  "if (pm.response.code === 200) {",
-                  "    pm.environment.set('token', '');",
-                  "}"
+                  "pm.test('Customer ditolak', () => pm.expect(json.success).to.eql(false));"
                 ]
               }
             }
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] },
-            "description": "Logout user aktif dan menonaktifkan session di tabel user_sessions."
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/alat-musik", "host": ["{{baseUrl}}"], "path": ["alat-musik"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tidak Boleh Lolos\",\n  \"category\": \"Gitar\",\n  \"brand\": \"Test\",\n  \"price\": 1000,\n  \"stock_quantity\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Menjalankan Login Customer dan Login Admin terlebih dahulu. Request ini memakai token customer secara eksplisit dan harus ditolak 403."
           },
           "response": []
         },
         {
-          "name": "Get User Sessions (Admin)",
+          "name": "Customer Monthly Revenue (expect 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/reports/revenue", "host": ["{{baseUrl}}"], "path": ["reports", "revenue"] },
+            "description": "Membuktikan laporan hanya untuk admin."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Get User Sessions (expect 200)",
           "event": [
             {
               "listen": "test",
@@ -193,9 +233,53 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
             "url": { "raw": "{{baseUrl}}/auth/sessions", "host": ["{{baseUrl}}"], "path": ["auth", "sessions"] },
-            "description": "Admin-only. Melihat daftar siapa yang sedang Logged In dan siapa yang sudah Logged Out dari view vw_user_sessions."
+            "description": "Admin melihat daftar sesi dari view vw_user_sessions."
+          },
+          "response": []
+        },
+        {
+          "name": "Customer Get User Sessions (expect 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/sessions", "host": ["{{baseUrl}}"], "path": ["auth", "sessions"] },
+            "description": "Membuktikan endpoint daftar sesi hanya untuk admin."
+          },
+          "response": []
+        },
+        {
+          "name": "Customer Get Other Customer Order (expect 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => pm.response.to.have.status(403));",
+                  "const json = pm.response.json();",
+                  "pm.test('Akses pesanan customer lain ditolak', () => pm.expect(json.success).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/orders/3", "host": ["{{baseUrl}}"], "path": ["orders", "3"] },
+            "description": "Pesanan ID 3 milik Siti (user_id 3). Budi (customerToken) tidak boleh membaca pesanan customer lain; service mengembalikan 403."
           },
           "response": []
         }
@@ -205,7 +289,7 @@
       "name": "Alat Musik",
       "item": [
         {
-          "name": "Get Alat Musik",
+          "name": "Get Alat Musik (Aktif)",
           "event": [
             {
               "listen": "test",
@@ -214,9 +298,10 @@
                 "exec": [
                   "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
                   "const json = pm.response.json();",
-                  "pm.test('Returns non-empty list', () => {",
+                  "pm.test('Returns active alat musik', () => {",
                   "    pm.expect(json.success).to.eql(true);",
                   "    pm.expect(json.data).to.be.an('array').that.is.not.empty;",
+                  "    json.data.forEach(function (item) { pm.expect(item.is_active).to.eql(true); });",
                   "});"
                 ]
               }
@@ -226,7 +311,7 @@
             "method": "GET",
             "header": [],
             "url": { "raw": "{{baseUrl}}/alat-musik", "host": ["{{baseUrl}}"], "path": ["alat-musik"] },
-            "description": "Publik. Mengambil daftar alat musik dari view vw_all_alat_musik."
+            "description": "Publik. Mengambil katalog aktif dari view vw_active_alat_musik."
           },
           "response": []
         },
@@ -243,7 +328,7 @@
                   "pm.test('All items match category Gitar', () => {",
                   "    pm.expect(json.success).to.eql(true);",
                   "    pm.expect(json.data).to.be.an('array').that.is.not.empty;",
-                  "    json.data.forEach(item => pm.expect(item.category.toLowerCase()).to.eql('gitar'));",
+                  "    json.data.forEach(function (item) { pm.expect(item.category.toLowerCase()).to.eql('gitar'); });",
                   "});"
                 ]
               }
@@ -258,7 +343,7 @@
               "path": ["alat-musik"],
               "query": [{ "key": "category", "value": "Gitar" }]
             },
-            "description": "Publik. Filter alat musik berdasarkan kategori."
+            "description": "Publik. Filter katalog aktif berdasarkan kategori."
           },
           "response": []
         },
@@ -275,6 +360,7 @@
                   "pm.test('Returns alat musik detail', () => {",
                   "    pm.expect(json.success).to.eql(true);",
                   "    pm.expect(json.data.alat_id).to.eql(1);",
+                  "    pm.expect(json.data.is_active).to.be.a('boolean');",
                   "});"
                 ]
               }
@@ -284,7 +370,7 @@
             "method": "GET",
             "header": [],
             "url": { "raw": "{{baseUrl}}/alat-musik/1", "host": ["{{baseUrl}}"], "path": ["alat-musik", "1"] },
-            "description": "Publik. Mengambil detail satu alat musik menggunakan function get_alat_musik_by_id(p_id)."
+            "description": "Publik. Detail satu alat musik beserta flag is_active."
           },
           "response": []
         },
@@ -301,9 +387,12 @@
                   "pm.test('Created alat musik returned', () => {",
                   "    pm.expect(json.success).to.eql(true);",
                   "    pm.expect(json.data.alat_id).to.be.a('number');",
+                  "    pm.expect(json.data.price).to.be.a('number');",
+                  "    pm.expect(json.data.is_active).to.eql(true);",
                   "});",
                   "if (json && json.data && json.data.alat_id) {",
                   "    pm.collectionVariables.set('createdAlatId', String(json.data.alat_id));",
+                  "    pm.environment.set('createdAlatId', String(json.data.alat_id));",
                   "}"
                 ]
               }
@@ -321,7 +410,7 @@
               "raw": "{\n  \"name\": \"Gitar Akustik Taylor GS Mini\",\n  \"category\": \"Gitar\",\n  \"brand\": \"Taylor\",\n  \"price\": 9500000,\n  \"stock_quantity\": 5\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "description": "Admin only. Menambah alat musik baru via stored procedure create_alat_musik."
+            "description": "Admin only. Memakai {{adminToken}} dari Login Admin. ID hasil create disimpan ke {{createdAlatId}}."
           },
           "response": []
         },
@@ -335,9 +424,98 @@
                 "exec": [
                   "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
                   "const json = pm.response.json();",
-                  "pm.test('Updated stock & price', () => {",
+                  "pm.test('Updated data returned', () => {",
                   "    pm.expect(json.success).to.eql(true);",
-                  "    pm.expect(Number(json.data.stock_quantity)).to.eql(20);",
+                  "    pm.expect(json.data.price).to.eql(9750000);",
+                  "    pm.expect(json.data.stock_quantity).to.eql(7);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/alat-musik/{{createdAlatId}}", "host": ["{{baseUrl}}"], "path": ["alat-musik", "{{createdAlatId}}"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Gitar Akustik Taylor GS Mini Update\",\n  \"category\": \"Gitar\",\n  \"brand\": \"Taylor\",\n  \"price\": 9750000,\n  \"stock_quantity\": 7\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Admin only. Jalankan Create Alat Musik terlebih dahulu; request ini memakai {{adminToken}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Alat Musik Baru (Hard Delete)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Hard delete', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(String(json.message)).to.include('hard delete');",
+                  "});",
+                  "pm.collectionVariables.set('createdAlatId', '');",
+                  "pm.environment.set('createdAlatId', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/alat-musik/{{createdAlatId}}", "host": ["{{baseUrl}}"], "path": ["alat-musik", "{{createdAlatId}}"] },
+            "description": "Admin only. Alat musik baru belum dipakai di order_details, jadi dihapus permanen (hard delete)."
+          },
+          "response": []
+        },
+        {
+          "name": "Soft Delete Alat Musik Terpakai (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Soft delete', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(String(json.message)).to.include('soft delete');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/alat-musik/1", "host": ["{{baseUrl}}"], "path": ["alat-musik", "1"] },
+            "description": "Admin only. Alat musik ID 1 sudah dipakai di order_details, jadi hanya dinonaktifkan (soft delete). Jalankan Restore sesudahnya."
+          },
+          "response": []
+        },
+        {
+          "name": "Restore Alat Musik (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Alat musik aktif kembali', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data.is_active).to.eql(true);",
                   "});"
                 ]
               }
@@ -352,33 +530,10 @@
             "url": { "raw": "{{baseUrl}}/alat-musik/1", "host": ["{{baseUrl}}"], "path": ["alat-musik", "1"] },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"price\": 1350000,\n  \"stock_quantity\": 20\n}",
+              "raw": "{\n  \"is_active\": true\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "description": "Admin only. Memperbarui informasi alat musik via stored procedure update_alat_musik."
-          },
-          "response": []
-        },
-        {
-          "name": "Delete Alat Musik (Admin)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
-                  "const json = pm.response.json();",
-                  "pm.test('Delete success is true', () => pm.expect(json.success).to.eql(true));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
-            "url": { "raw": "{{baseUrl}}/alat-musik/{{createdAlatId}}", "host": ["{{baseUrl}}"], "path": ["alat-musik", "{{createdAlatId}}"] },
-            "description": "Admin only. Menghapus alat musik via stored procedure delete_alat_musik."
+            "description": "Admin only. Memakai {{adminToken}}. Mengaktifkan kembali alat musik hasil soft delete melalui update_alat_musik(p_is_active = TRUE)."
           },
           "response": []
         }
@@ -397,7 +552,14 @@
                 "exec": [
                   "pm.test('Status code is 201 Created', () => pm.response.to.have.status(201));",
                   "const json = pm.response.json();",
-                  "pm.test('Checkout success is true', () => pm.expect(json.success).to.eql(true));"
+                  "pm.test('Order id returned', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data.order_id).to.be.a('number');",
+                  "});",
+                  "if (json && json.data && json.data.order_id) {",
+                  "    pm.collectionVariables.set('createdOrderId', String(json.data.order_id));",
+                  "    pm.environment.set('createdOrderId', String(json.data.order_id));",
+                  "}"
                 ]
               }
             }
@@ -411,15 +573,15 @@
             "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"items\": [\n    {\n      \"alat_id\": 1,\n      \"quantity\": 1\n    },\n    {\n      \"alat_id\": 8,\n      \"quantity\": 2\n    }\n  ]\n}",
+              "raw": "{\n  \"items\": [\n    {\n      \"alat_id\": 8,\n      \"quantity\": 1\n    },\n    {\n      \"alat_id\": 9,\n      \"quantity\": 1\n    }\n  ]\n}",
               "options": { "raw": { "language": "json" } }
             },
-            "description": "Customer only. Transaksi pemesanan dengan validasi stok, row-level locking (FOR UPDATE), dan update stok via stored procedure process_order_checkout."
+            "description": "Customer only. Stok dikurangi dalam satu transaksi dengan row locking. ID pesanan disimpan ke {{createdOrderId}}."
           },
           "response": []
         },
         {
-          "name": "Get Orders",
+          "name": "Get All Orders (Admin)",
           "event": [
             {
               "listen": "test",
@@ -428,9 +590,11 @@
                 "exec": [
                   "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
                   "const json = pm.response.json();",
-                  "pm.test('Returns orders array', () => {",
+                  "pm.test('Returns orders with customer name', () => {",
                   "    pm.expect(json.success).to.eql(true);",
                   "    pm.expect(json.data).to.be.an('array').that.is.not.empty;",
+                  "    pm.expect(json.data[0].customer_name).to.be.a('string').and.not.empty;",
+                  "    pm.expect(json.data[0].total_price).to.be.a('number');",
                   "});"
                 ]
               }
@@ -438,9 +602,36 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
             "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
-            "description": "Admin melihat daftar pesanan (vw_all_orders); Customer hanya melihat pesanan miliknya (get_orders_by_user_id)."
+            "description": "Admin melihat semua pesanan via vw_all_orders, termasuk customer_name dan total harga."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Orders (Customer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Customer hanya menerima pesanannya sendiri', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data).to.be.an('array').that.is.not.empty;",
+                  "    json.data.forEach(function (order) { pm.expect(order.user_id).to.eql(2); });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
+            "description": "Customer (Budi, user_id 2) hanya melihat pesanannya sendiri melalui get_orders_by_user_id."
           },
           "response": []
         },
@@ -456,7 +647,7 @@
                   "const json = pm.response.json();",
                   "pm.test('Order details returned', () => {",
                   "    pm.expect(json.success).to.eql(true);",
-                  "    pm.expect(json.data.order_id).to.eql(1);",
+                  "    pm.expect(json.data.customer_name).to.be.a('string').and.not.empty;",
                   "    pm.expect(json.data.items).to.be.an('array').that.is.not.empty;",
                   "});"
                 ]
@@ -465,9 +656,9 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/orders/1", "host": ["{{baseUrl}}"], "path": ["orders", "1"] },
-            "description": "Melihat rincian pesanan beserta detail item melalui function get_order_by_id(p_order_id)."
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/orders/{{createdOrderId}}", "host": ["{{baseUrl}}"], "path": ["orders", "{{createdOrderId}}"] },
+            "description": "Jalankan Order Checkout terlebih dahulu. Pesanan ini milik customer, jadi memakai {{customerToken}}."
           },
           "response": []
         },
@@ -481,16 +672,21 @@
                 "exec": [
                   "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
                   "const json = pm.response.json();",
-                  "pm.test('Cancel order success is true', () => pm.expect(json.success).to.eql(true));"
+                  "pm.test('Cancel order success', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(String(json.message)).to.include('canceled');",
+                  "});",
+                  "pm.collectionVariables.set('createdOrderId', '');",
+                  "pm.environment.set('createdOrderId', '');"
                 ]
               }
             }
           ],
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/orders/1", "host": ["{{baseUrl}}"], "path": ["orders", "1"] },
-            "description": "Membatalkan pesanan dan mengembalikan jumlah stok via stored procedure process_order_cancel."
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": { "raw": "{{baseUrl}}/orders/{{createdOrderId}}", "host": ["{{baseUrl}}"], "path": ["orders", "{{createdOrderId}}"] },
+            "description": "Membatalkan pesanan milik customer dan mengembalikan stok dalam satu transaksi. Jalankan Order Checkout terlebih dahulu."
           },
           "response": []
         }
@@ -512,6 +708,9 @@
                   "pm.test('Revenue report returned', () => {",
                   "    pm.expect(json.success).to.eql(true);",
                   "    pm.expect(json.data).to.be.an('array');",
+                  "    if (json.data.length > 0) {",
+                  "        pm.expect(json.data[0].total_revenue).to.be.a('number');",
+                  "    }",
                   "});"
                 ]
               }
@@ -521,7 +720,41 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
             "url": { "raw": "{{baseUrl}}/reports/revenue", "host": ["{{baseUrl}}"], "path": ["reports", "revenue"] },
-            "description": "Admin only. Laporan ringkasan pendapatan bulanan dari view vw_monthly_revenue_summary."
+            "description": "Admin only. Memakai {{adminToken}} dari Login Admin."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Cleanup",
+      "item": [
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Logout success', () => pm.expect(json.success).to.eql(true));",
+                  "if (pm.response.code === 200) {",
+                  "    ['token', 'adminToken', 'customerToken', 'createdAlatId', 'createdOrderId'].forEach(function (key) {",
+                  "        pm.collectionVariables.set(key, '');",
+                  "        pm.environment.set(key, '');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] },
+            "description": "Jalankan paling akhir setelah semua folder. Logout sesi login terakhir ({{token}}) dan menonaktifkan baris user_sessions. Semua token di Postman ikut dibersihkan; sesi akun lain di database tidak dicabut."
           },
           "response": []
         }

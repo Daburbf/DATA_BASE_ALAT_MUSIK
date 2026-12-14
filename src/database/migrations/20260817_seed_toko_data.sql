@@ -1,3 +1,9 @@
+-- ============================================================================
+-- FILE   : src/database/migrations/20260817_seed_toko_data.sql
+-- TUJUAN : Data awal untuk demo dan pengujian (user, alat musik, order).
+-- PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+-- ============================================================================
+
 INSERT INTO alat_musik (name, category, brand, price, stock_quantity)
 VALUES
     ('Gitar Akustik Yamaha F310', 'Gitar', 'Yamaha', 1250000, 15),
@@ -31,3 +37,5 @@ VALUES
     (2, 3, 1, 3200000, NOW(), NOW()),
     (2, 7, 1, 2800000, NOW(), NOW()),
     (3, 5, 1, 7500000, NOW(), NOW());
+
+-- [TANDA TAMBAH SEED] Tambahkan data seed baru di atas baris ini.

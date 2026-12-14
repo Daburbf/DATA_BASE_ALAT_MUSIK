@@ -1,3 +1,9 @@
+/**
+ * FILE: src/middlewares/error.middleware.ts
+ * TUJUAN: Middleware error: memetakan AppError dan error PostgreSQL ke HTTP response.
+ * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+ */
+
 import type { NextFunction, Request, Response } from "express";
 import { AppError } from "@app-types/app-error";
 
@@ -77,3 +83,5 @@ export function notFoundHandler(req: Request, res: Response) {
 		message: `Route ${req.method} ${req.originalUrl} not found`,
 	});
 }
+
+// [TANDA TAMBAH ERROR MAPPING] Tambahkan pemetaan error baru di atas baris ini.

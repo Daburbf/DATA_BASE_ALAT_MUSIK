@@ -1,3 +1,9 @@
+/**
+ * FILE: src/services/orders.service.ts
+ * TUJUAN: Logika bisnis pesanan: scoping customer, cek kepemilikan, checkout, dan cancel.
+ * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
+ */
+
 import type { CreateOrderDto, Order, OrderWithDetails } from "@models/orders.model";
 import { ForbiddenError, NotFoundError } from "@app-types/app-error";
 import * as OrdersRepository from "@repositories/orders.repository";
@@ -28,15 +34,15 @@ export async function getOrdersByUserId(userId: number): Promise<Order[]> {
 	return await OrdersRepository.findOrdersByUserId(userId);
 }
 
-export async function checkoutOrder(userId: number, data: CreateOrderDto): Promise<void> {
-	await OrdersRepository.createOrderCheckout(userId, data);
+export async function checkoutOrder(userId: number, data: CreateOrderDto): Promise<number> {
+	return await OrdersRepository.createOrderCheckout(userId, data);
 }
 
 export async function cancelOrder(
 	userId: number,
 	orderId: number,
 	userRole: string,
-): Promise<void> {
+): Promise<string> {
 	const order = await OrdersRepository.findOrderById(orderId);
 
 	if (!order) {
@@ -47,5 +53,7 @@ export async function cancelOrder(
 		throw new ForbiddenError("Forbidden: you can only cancel your own orders");
 	}
 
-	await OrdersRepository.cancelOrderById(userId, orderId);
+	return await OrdersRepository.cancelOrderById(userId, orderId);
 }
+
+// [TANDA TAMBAH SERVICE ORDER] Tambahkan logika order baru di atas baris ini.
