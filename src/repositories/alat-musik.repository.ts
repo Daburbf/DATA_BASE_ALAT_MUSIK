@@ -1,4 +1,4 @@
-// Query alat musik: view katalog dan procedure CRUD/delete.
+// Query alat musik: function katalog dan procedure CRUD/delete.
 
 import type { AlatMusik, CreateAlatMusikDto, UpdateAlatMusikDto } from "@models/alat-musik.model";
 import { customerSql, adminSql } from "../database/pools";
@@ -8,15 +8,13 @@ function mapAlatMusik(row: AlatMusik): AlatMusik {
 }
 
 export async function findAllAlatMusik(category?: string): Promise<AlatMusik[]> {
-	const rows = category
-		? await customerSql<AlatMusik[]>`SELECT * FROM vw_active_alat_musik WHERE LOWER(category) = LOWER(${category})`
-		: await customerSql<AlatMusik[]>`SELECT * FROM vw_active_alat_musik`;
+	const rows = await customerSql<AlatMusik[]>`SELECT * FROM list_active_alat_musik(${category ?? null})`;
 
 	return rows.map(mapAlatMusik);
 }
 
 export async function findAlatMusikById(id: number): Promise<AlatMusik | null> {
-	const [alat] = await customerSql<AlatMusik[]>`SELECT * FROM vw_active_alat_musik WHERE alat_id = ${id}`;
+	const [alat] = await customerSql<AlatMusik[]>`SELECT * FROM get_active_alat_musik_by_id(${id})`;
 	return alat ? mapAlatMusik(alat) : null;
 }
 

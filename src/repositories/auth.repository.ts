@@ -63,5 +63,5 @@ export async function findActiveSessionByToken(token: string): Promise<UserSessi
 }
 
 export async function findAllSessions(): Promise<UserSessionView[]> {
-	return await adminSql<UserSessionView[]>`SELECT * FROM vw_user_sessions`;
+	return await adminSql<UserSessionView[]>`SELECT * FROM list_user_sessions()`;
 }

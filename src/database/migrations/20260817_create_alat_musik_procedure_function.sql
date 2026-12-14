@@ -1,9 +1,29 @@
 -- Function dan procedure alat musik: baca, create, update, delete, dan restore.
 
--- get_all_alat_musik() dikonversi menjadi VIEW vw_all_alat_musik
--- (lihat: 20260827_create_toko_views.sql)
+-- VIEW vw_all_alat_musik
 DROP FUNCTION IF EXISTS get_all_alat_musik();
 DROP FUNCTION IF EXISTS get_alat_musik_by_id(INT);
+
+CREATE OR REPLACE FUNCTION list_active_alat_musik(p_category VARCHAR DEFAULT NULL)
+RETURNS SETOF vw_active_alat_musik
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+    SELECT *
+    FROM vw_active_alat_musik
+    WHERE p_category IS NULL OR LOWER(category) = LOWER(p_category);
+$$;
+
+CREATE OR REPLACE FUNCTION get_active_alat_musik_by_id(p_id INT)
+RETURNS SETOF vw_active_alat_musik
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+    SELECT *
+    FROM vw_active_alat_musik
+    WHERE alat_id = p_id
+    LIMIT 1;
+$$;
 
 CREATE OR REPLACE FUNCTION get_alat_musik_by_id(p_id INT)
 RETURNS TABLE (

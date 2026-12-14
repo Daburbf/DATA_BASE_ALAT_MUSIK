@@ -1,10 +1,10 @@
-// Query laporan: baca view ringkasan pendapatan bulanan.
+// Query laporan: baca ringkasan pendapatan bulanan lewat function.
 
 import type { MonthlyRevenueSummary } from "@models/reports.model";
 import { adminSql } from "../database/pools";
 
 export async function getMonthlyRevenueSummary(): Promise<MonthlyRevenueSummary[]> {
-	const rows = await adminSql<MonthlyRevenueSummary[]>`SELECT * FROM vw_monthly_revenue_summary`;
+	const rows = await adminSql<MonthlyRevenueSummary[]>`SELECT * FROM list_monthly_revenue_summary()`;
 
 	return rows.map((row) => ({
 		year: Number(row.year),

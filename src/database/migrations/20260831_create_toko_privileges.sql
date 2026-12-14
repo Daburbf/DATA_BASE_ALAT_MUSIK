@@ -13,14 +13,18 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public
     REVOKE EXECUTE ON ROUTINES FROM admin_role;
 ALTER DEFAULT PRIVILEGES REVOKE EXECUTE ON ROUTINES FROM PUBLIC;
 
-GRANT SELECT ON vw_active_alat_musik TO pelanggan_role;
+GRANT EXECUTE ON FUNCTION list_active_alat_musik(VARCHAR), get_active_alat_musik_by_id(INT)
+    TO pelanggan_role;
 GRANT EXECUTE ON FUNCTION list_orders(VARCHAR), get_order_by_id(VARCHAR, INT)
     TO pelanggan_role, admin_role;
 GRANT EXECUTE ON PROCEDURE process_order_checkout(VARCHAR, JSONB, INT) TO pelanggan_role;
 GRANT EXECUTE ON PROCEDURE process_order_cancel(VARCHAR, INT) TO pelanggan_role, admin_role;
 
-GRANT SELECT ON vw_monthly_revenue_summary, vw_user_sessions TO admin_role;
-GRANT EXECUTE ON FUNCTION get_alat_musik_by_id(INT), get_total_revenue_by_month(INT, INT)
+GRANT EXECUTE ON FUNCTION
+    get_alat_musik_by_id(INT),
+    list_monthly_revenue_summary(),
+    get_total_revenue_by_month(INT, INT),
+    list_user_sessions()
     TO admin_role;
 GRANT EXECUTE ON PROCEDURE
     complete_order(VARCHAR, INT),

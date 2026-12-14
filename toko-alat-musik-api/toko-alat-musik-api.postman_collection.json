@@ -1,5 +1,6 @@
 {
   "info": {
+    "_postman_id": "a7f3c2d1-8b4e-4c9a-9f12-3e5d7a8b9c01",
     "name": "toko-alat-musik-api",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "REST API Toko Alat Musik - Manajemen Basis Data (IF2514504).\n\nAlur pengujian yang disarankan:\n1. Import collection ini dan environment `toko-alat-musik Local`.\n2. Jalankan Auth -> Login Admin dan Auth -> Login Customer. Urutan bebas karena token tiap role disimpan terpisah.\n3. Endpoint admin memakai `{{adminToken}}`, endpoint customer memakai `{{customerToken}}`, dan endpoint bersama (Get Profile/Logout) memakai `{{token}}` yaitu sesi login terakhir.\n4. Folder RBAC Test membuktikan customer tidak bisa membuat alat musik, membuka laporan, melihat sesi, atau membaca pesanan customer lain.\n5. Jalankan folder Alat Musik berurutan (Create -> Update -> Delete) karena memakai `{{createdAlatId}}`.\n6. Jalankan Order Checkout sebelum Get My Orders / Get Order Details / Cancel Order karena memakai `{{createdOrderId}}`.\n7. Jalankan folder Cleanup -> Logout paling akhir. Logout mencabut sesi `{{token}}` di database lalu membersihkan semua token dari Postman.\n\nCatatan sesi: login dan logout per akun bersifat independen; login baru untuk akun yang sama mencabut token lama akun tersebut (satu sesi aktif per akun). Login sebagai admin tidak menghapus sesi customer yang sedang aktif.\nDua login awal mewakili dua klien terpisah tanpa Authorization. Untuk mengganti akun dalam satu klien, kirim token aktif pada login. Dua tes wajib logout memeriksa kedua arah pergantian."
@@ -244,6 +245,17 @@
         },
         {
           "name": "Login Customer ke Admin wajib logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Wajib logout', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
@@ -256,12 +268,30 @@
                 "value": "Bearer {{customerToken}}"
               }
             ],
-            "url": "{{baseUrl}}/auth/login",
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\"email\": \"admin@tokomusik.com\", \"password\": \"admin123\"}"
+              "raw": "{\n  \"email\": \"admin@tokomusik.com\",\n  \"password\": \"admin123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           },
+          "response": []
+        },
+        {
+          "name": "Login Admin ke Customer wajib logout",
           "event": [
             {
               "listen": "test",
@@ -272,10 +302,7 @@
                 ]
               }
             }
-          ]
-        },
-        {
-          "name": "Login Admin ke Customer wajib logout",
+          ],
           "request": {
             "method": "POST",
             "header": [
@@ -288,23 +315,27 @@
                 "value": "Bearer {{adminToken}}"
               }
             ],
-            "url": "{{baseUrl}}/auth/login",
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\"email\": \"budi@tokomusik.com\", \"password\": \"rahasia123\"}"
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Wajib logout', () => pm.response.to.have.status(409));"
-                ]
+              "raw": "{\n  \"email\": \"budi@tokomusik.com\",\n  \"password\": \"rahasia123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
               }
             }
-          ]
+          },
+          "response": []
         }
       ]
     },

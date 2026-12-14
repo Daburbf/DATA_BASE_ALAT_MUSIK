@@ -154,3 +154,12 @@ BEGIN
         LIMIT 1;
 END;
 $$;
+
+CREATE OR REPLACE FUNCTION list_user_sessions()
+RETURNS SETOF vw_user_sessions
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+    SELECT *
+    FROM vw_user_sessions;
+$$;
