@@ -13,6 +13,8 @@ function mapPostgresError(err: PostgresErrorLike): { statusCode: number; message
 	const pgCode = err.errno ?? err.code;
 	if (!pgCode) return null;
 
+	if (pgCode === "28000") return { statusCode: 401, message: "Invalid session" };
+	if (pgCode === "P0409") return { statusCode: 409, message: err.message };
 	if (pgCode === "23505") {
 		return { statusCode: 409, message: err.detail || "Resource already exists" };
 	}
@@ -79,5 +81,3 @@ export function notFoundHandler(req: Request, res: Response) {
 		message: `Route ${req.method} ${req.originalUrl} not found`,
 	});
 }
-
-// Mau tambah pemetaan error? Taruh di sini.

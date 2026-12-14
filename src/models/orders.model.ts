@@ -5,14 +5,16 @@ import { z } from "zod";
 export const orderSchema = z.object({
 	id: z
 		.number()
-		.int()
+		.int().max(2147483647)
 		.positive(),
 
 	user_id: z
 		.number()
-		.int()
+		.int().max(2147483647)
 		.positive(),
 
+	status: z.enum(["pending", "completed", "cancelled"]),
+	cancelled_at: z.date().nullable(),
 	order_date: z.union([z.string(), z.date()]),
 	created_at: z.date().nullable().optional(),
 	updated_at: z.date().nullable().optional(),
@@ -21,22 +23,22 @@ export const orderSchema = z.object({
 export const orderDetailSchema = z.object({
 	id: z
 		.number()
-		.int()
+		.int().max(2147483647)
 		.positive(),
 
 	order_id: z
 		.number()
-		.int()
+		.int().max(2147483647)
 		.positive(),
 
 	alat_id: z
 		.number()
-		.int()
+		.int().max(2147483647)
 		.positive(),
 
 	quantity: z
 		.number()
-		.int()
+		.int().max(2147483647)
 		.positive("Quantity must be at least 1"),
 
 	price: z.coerce.number().min(0),
@@ -49,6 +51,8 @@ export const orderRawRowSchema = z.object({
 	user_id: z.number(),
 	customer_name: z.string().nullable(),
 	email: z.string(),
+	status: z.enum(["pending", "completed", "cancelled"]),
+	cancelled_at: z.date().nullable(),
 	order_date: z.union([z.string(), z.date()]),
 	order_detail_id: z.number().nullable(),
 	alat_id: z.number().nullable(),
@@ -63,6 +67,8 @@ export const orderWithDetailsSchema = z.object({
 	user_id: z.number(),
 	customer_name: z.string().nullable(),
 	email: z.string(),
+	status: z.enum(["pending", "completed", "cancelled"]),
+	cancelled_at: z.date().nullable(),
 	order_date: z.union([z.string(), z.date()]),
 
 	items: z.array(
@@ -80,12 +86,12 @@ export const orderWithDetailsSchema = z.object({
 export const createOrderItemSchema = z.object({
 	alat_id: z
 		.number()
-		.int()
+		.int().max(2147483647)
 		.positive("Alat ID must be greater than 0"),
 
 	quantity: z
 		.number()
-		.int()
+		.int().max(2147483647)
 		.min(1, "Quantity must be at least 1"),
 });
 
@@ -98,7 +104,7 @@ export const createOrderSchema = z.object({
 export const orderIdParamSchema = z.object({
 	id: z.coerce
 		.number()
-		.int()
+		.int().max(2147483647)
 		.positive("ID must be a positive integer"),
 });
 
@@ -107,6 +113,8 @@ export type Order = {
 	user_id: number;
 	customer_name: string | null;
 	email: string;
+	status: "pending" | "completed" | "cancelled";
+	cancelled_at: Date | null;
 	order_date: string | Date;
 	total_items: number;
 	total_price: number;
@@ -117,5 +125,3 @@ export type OrderWithDetails = z.infer<typeof orderWithDetailsSchema>;
 export type CreateOrderItemDto = z.infer<typeof createOrderItemSchema>;
 export type CreateOrderDto = z.infer<typeof createOrderSchema>;
 export type OrderIdParams = z.infer<typeof orderIdParamSchema>;
-
-// Mau tambah schema pesanan? Taruh di sini.

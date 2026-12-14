@@ -1,10 +1,10 @@
 // Query laporan: baca view ringkasan pendapatan bulanan.
 
 import type { MonthlyRevenueSummary } from "@models/reports.model";
-import { sql } from "../database/db";
+import { adminSql } from "../database/pools";
 
 export async function getMonthlyRevenueSummary(): Promise<MonthlyRevenueSummary[]> {
-	const rows = await sql<MonthlyRevenueSummary[]>`SELECT * FROM vw_monthly_revenue_summary`;
+	const rows = await adminSql<MonthlyRevenueSummary[]>`SELECT * FROM vw_monthly_revenue_summary`;
 
 	return rows.map((row) => ({
 		year: Number(row.year),
@@ -16,5 +16,3 @@ export async function getMonthlyRevenueSummary(): Promise<MonthlyRevenueSummary[
 		avg_order_value: Number(row.avg_order_value),
 	}));
 }
-
-// Mau tambah query laporan? Taruh di sini.

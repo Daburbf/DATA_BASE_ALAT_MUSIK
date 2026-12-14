@@ -2,15 +2,33 @@
   "info": {
     "name": "toko-alat-musik-api",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "REST API Toko Alat Musik - Manajemen Basis Data (IF2514504).\n\nAlur pengujian yang disarankan:\n1. Import collection ini dan environment `toko-alat-musik Local`.\n2. Jalankan Auth -> Login Admin dan Auth -> Login Customer. Urutan bebas karena token tiap role disimpan terpisah.\n3. Endpoint admin memakai `{{adminToken}}`, endpoint customer memakai `{{customerToken}}`, dan endpoint bersama (Get Profile/Logout) memakai `{{token}}` yaitu sesi login terakhir.\n4. Folder RBAC Test membuktikan customer tidak bisa membuat alat musik, membuka laporan, melihat sesi, atau membaca pesanan customer lain.\n5. Jalankan folder Alat Musik berurutan (Create -> Update -> Delete) karena memakai `{{createdAlatId}}`.\n6. Jalankan Order Checkout sebelum Get My Orders / Get Order Details / Cancel Order karena memakai `{{createdOrderId}}`.\n7. Jalankan folder Cleanup -> Logout paling akhir. Logout mencabut sesi `{{token}}` di database lalu membersihkan semua token dari Postman.\n\nCatatan sesi: login dan logout per akun bersifat independen; login baru untuk akun yang sama mencabut token lama akun tersebut (satu sesi aktif per akun). Login sebagai admin tidak menghapus sesi customer yang sedang aktif."
+    "description": "REST API Toko Alat Musik - Manajemen Basis Data (IF2514504).\n\nAlur pengujian yang disarankan:\n1. Import collection ini dan environment `toko-alat-musik Local`.\n2. Jalankan Auth -> Login Admin dan Auth -> Login Customer. Urutan bebas karena token tiap role disimpan terpisah.\n3. Endpoint admin memakai `{{adminToken}}`, endpoint customer memakai `{{customerToken}}`, dan endpoint bersama (Get Profile/Logout) memakai `{{token}}` yaitu sesi login terakhir.\n4. Folder RBAC Test membuktikan customer tidak bisa membuat alat musik, membuka laporan, melihat sesi, atau membaca pesanan customer lain.\n5. Jalankan folder Alat Musik berurutan (Create -> Update -> Delete) karena memakai `{{createdAlatId}}`.\n6. Jalankan Order Checkout sebelum Get My Orders / Get Order Details / Cancel Order karena memakai `{{createdOrderId}}`.\n7. Jalankan folder Cleanup -> Logout paling akhir. Logout mencabut sesi `{{token}}` di database lalu membersihkan semua token dari Postman.\n\nCatatan sesi: login dan logout per akun bersifat independen; login baru untuk akun yang sama mencabut token lama akun tersebut (satu sesi aktif per akun). Login sebagai admin tidak menghapus sesi customer yang sedang aktif.\nDua login awal mewakili dua klien terpisah tanpa Authorization. Untuk mengganti akun dalam satu klien, kirim token aktif pada login. Dua tes wajib logout memeriksa kedua arah pergantian."
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
-    { "key": "token", "value": "" },
-    { "key": "adminToken", "value": "" },
-    { "key": "customerToken", "value": "" },
-    { "key": "createdAlatId", "value": "" },
-    { "key": "createdOrderId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "customerToken",
+      "value": ""
+    },
+    {
+      "key": "createdAlatId",
+      "value": ""
+    },
+    {
+      "key": "createdOrderId",
+      "value": ""
+    }
   ],
   "item": [
     {
@@ -39,12 +57,30 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Pelanggan Baru\",\n  \"email\": \"pelanggan{{$timestamp}}@mail.com\",\n  \"password\": \"rahasia123\",\n  \"confirmPassword\": \"rahasia123\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "description": "Mendaftarkan user baru dengan role customer. Field name ikut disimpan; kalau kosong, nama diambil dari bagian depan email."
           },
@@ -79,12 +115,30 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"admin@tokomusik.com\",\n  \"password\": \"admin123\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "description": "Login Admin. Token disimpan ke {{adminToken}} untuk seluruh endpoint admin dan juga menjadi {{token}} (sesi login terakhir)."
           },
@@ -118,12 +172,30 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"budi@tokomusik.com\",\n  \"password\": \"rahasia123\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "description": "Login Customer (Budi). Token disimpan ke {{customerToken}} untuk endpoint customer dan juga menjadi {{token}}. Sesi admin tetap aktif dan tetap bisa dipakai lewat {{adminToken}}; login akun berbeda tidak saling mencabut."
           },
@@ -150,11 +222,89 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/auth/profile", "host": ["{{baseUrl}}"], "path": ["auth", "profile"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "profile"
+              ]
+            },
             "description": "Melihat profil sesi login terakhir ({{token}}). Data diambil ulang dari database, termasuk name dan role."
           },
           "response": []
+        },
+        {
+          "name": "Login Customer ke Admin wajib logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"admin@tokomusik.com\", \"password\": \"admin123\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Wajib logout', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Admin ke Customer wajib logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"budi@tokomusik.com\", \"password\": \"rahasia123\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Wajib logout', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -179,14 +329,32 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
-            "url": { "raw": "{{baseUrl}}/alat-musik", "host": ["{{baseUrl}}"], "path": ["alat-musik"] },
+            "url": {
+              "raw": "{{baseUrl}}/alat-musik",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "alat-musik"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Tidak Boleh Lolos\",\n  \"category\": \"Gitar\",\n  \"brand\": \"Test\",\n  \"price\": 1000,\n  \"stock_quantity\": 1\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "description": "Menjalankan Login Customer dan Login Admin terlebih dahulu. Request ini memakai token customer secara eksplisit dan harus ditolak 403."
           },
@@ -207,8 +375,22 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/reports/revenue", "host": ["{{baseUrl}}"], "path": ["reports", "revenue"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/revenue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "revenue"
+              ]
+            },
             "description": "Membuktikan laporan hanya untuk admin."
           },
           "response": []
@@ -233,8 +415,22 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
-            "url": { "raw": "{{baseUrl}}/auth/sessions", "host": ["{{baseUrl}}"], "path": ["auth", "sessions"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "sessions"
+              ]
+            },
             "description": "Admin melihat daftar sesi dari view vw_user_sessions."
           },
           "response": []
@@ -254,21 +450,35 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/auth/sessions", "host": ["{{baseUrl}}"], "path": ["auth", "sessions"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "sessions"
+              ]
+            },
             "description": "Membuktikan endpoint daftar sesi hanya untuk admin."
           },
           "response": []
         },
         {
-          "name": "Customer Get Other Customer Order (expect 403)",
+          "name": "Customer Get Other Customer Order (expect 404)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status code is 403 Forbidden', () => pm.response.to.have.status(403));",
+                  "pm.test('Status code is 404 Not Found', () => pm.response.to.have.status(404));",
                   "const json = pm.response.json();",
                   "pm.test('Akses pesanan customer lain ditolak', () => pm.expect(json.success).to.eql(false));"
                 ]
@@ -277,9 +487,23 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/orders/3", "host": ["{{baseUrl}}"], "path": ["orders", "3"] },
-            "description": "Pesanan ID 3 milik Siti (user_id 3). Budi (customerToken) tidak boleh membaca pesanan customer lain; service mengembalikan 403."
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "3"
+              ]
+            },
+            "description": "Pesanan ID 3 milik Siti (user_id 3). Budi (customerToken) tidak boleh membaca pesanan customer lain; API mengembalikan 404."
           },
           "response": []
         }
@@ -310,7 +534,15 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{baseUrl}}/alat-musik", "host": ["{{baseUrl}}"], "path": ["alat-musik"] },
+            "url": {
+              "raw": "{{baseUrl}}/alat-musik",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "alat-musik"
+              ]
+            },
             "description": "Publik. Mengambil katalog aktif dari view vw_active_alat_musik."
           },
           "response": []
@@ -339,9 +571,18 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/alat-musik?category=Gitar",
-              "host": ["{{baseUrl}}"],
-              "path": ["alat-musik"],
-              "query": [{ "key": "category", "value": "Gitar" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "alat-musik"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "Gitar"
+                }
+              ]
             },
             "description": "Publik. Filter katalog aktif berdasarkan kategori."
           },
@@ -369,7 +610,16 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{baseUrl}}/alat-musik/1", "host": ["{{baseUrl}}"], "path": ["alat-musik", "1"] },
+            "url": {
+              "raw": "{{baseUrl}}/alat-musik/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "alat-musik",
+                "1"
+              ]
+            },
             "description": "Publik. Detail satu alat musik beserta flag is_active."
           },
           "response": []
@@ -401,14 +651,32 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
             ],
-            "url": { "raw": "{{baseUrl}}/alat-musik", "host": ["{{baseUrl}}"], "path": ["alat-musik"] },
+            "url": {
+              "raw": "{{baseUrl}}/alat-musik",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "alat-musik"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Gitar Akustik Taylor GS Mini\",\n  \"category\": \"Gitar\",\n  \"brand\": \"Taylor\",\n  \"price\": 9500000,\n  \"stock_quantity\": 5\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "description": "Admin only. Memakai {{adminToken}} dari Login Admin. ID hasil create disimpan ke {{createdAlatId}}."
           },
@@ -436,14 +704,33 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
             ],
-            "url": { "raw": "{{baseUrl}}/alat-musik/{{createdAlatId}}", "host": ["{{baseUrl}}"], "path": ["alat-musik", "{{createdAlatId}}"] },
+            "url": {
+              "raw": "{{baseUrl}}/alat-musik/{{createdAlatId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "alat-musik",
+                "{{createdAlatId}}"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Gitar Akustik Taylor GS Mini Update\",\n  \"category\": \"Gitar\",\n  \"brand\": \"Taylor\",\n  \"price\": 9750000,\n  \"stock_quantity\": 7\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "description": "Admin only. Jalankan Create Alat Musik terlebih dahulu; request ini memakai {{adminToken}}."
           },
@@ -471,8 +758,22 @@
           ],
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
-            "url": { "raw": "{{baseUrl}}/alat-musik/{{createdAlatId}}", "host": ["{{baseUrl}}"], "path": ["alat-musik", "{{createdAlatId}}"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/alat-musik/{{createdAlatId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "alat-musik",
+                "{{createdAlatId}}"
+              ]
+            },
             "description": "Admin only. Alat musik baru belum dipakai di order_details, jadi dihapus permanen (hard delete)."
           },
           "response": []
@@ -497,8 +798,22 @@
           ],
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
-            "url": { "raw": "{{baseUrl}}/alat-musik/1", "host": ["{{baseUrl}}"], "path": ["alat-musik", "1"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/alat-musik/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "alat-musik",
+                "1"
+              ]
+            },
             "description": "Admin only. Alat musik ID 1 sudah dipakai di order_details, jadi hanya dinonaktifkan (soft delete). Jalankan Restore sesudahnya."
           },
           "response": []
@@ -524,14 +839,33 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
             ],
-            "url": { "raw": "{{baseUrl}}/alat-musik/1", "host": ["{{baseUrl}}"], "path": ["alat-musik", "1"] },
+            "url": {
+              "raw": "{{baseUrl}}/alat-musik/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "alat-musik",
+                "1"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"is_active\": true\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "description": "Admin only. Memakai {{adminToken}}. Mengaktifkan kembali alat musik hasil soft delete melalui update_alat_musik(p_is_active = TRUE)."
           },
@@ -567,14 +901,32 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
             ],
-            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"items\": [\n    {\n      \"alat_id\": 8,\n      \"quantity\": 1\n    },\n    {\n      \"alat_id\": 9,\n      \"quantity\": 1\n    }\n  ]\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "description": "Customer only. Stok dikurangi dalam satu transaksi dengan row locking. ID pesanan disimpan ke {{createdOrderId}}."
           },
@@ -602,8 +954,21 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
-            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
             "description": "Admin melihat semua pesanan via vw_all_orders, termasuk customer_name dan total harga."
           },
           "response": []
@@ -629,8 +994,21 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
             "description": "Customer (Budi, user_id 2) hanya melihat pesanannya sendiri melalui get_orders_by_user_id."
           },
           "response": []
@@ -656,9 +1034,58 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/orders/{{createdOrderId}}", "host": ["{{baseUrl}}"], "path": ["orders", "{{createdOrderId}}"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{createdOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{createdOrderId}}"
+              ]
+            },
             "description": "Jalankan Order Checkout terlebih dahulu. Pesanan ini milik customer, jadi memakai {{customerToken}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Complete Order (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Order completed', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{createdOrderId}}/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{createdOrderId}}",
+                "complete"
+              ]
+            }
           },
           "response": []
         },
@@ -684,8 +1111,22 @@
           ],
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": { "raw": "{{baseUrl}}/orders/{{createdOrderId}}", "host": ["{{baseUrl}}"], "path": ["orders", "{{createdOrderId}}"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{createdOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "{{createdOrderId}}"
+              ]
+            },
             "description": "Membatalkan pesanan milik customer dan mengembalikan stok dalam satu transaksi. Jalankan Order Checkout terlebih dahulu."
           },
           "response": []
@@ -718,8 +1159,22 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
-            "url": { "raw": "{{baseUrl}}/reports/revenue", "host": ["{{baseUrl}}"], "path": ["reports", "revenue"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/revenue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "revenue"
+              ]
+            },
             "description": "Admin only. Memakai {{adminToken}} dari Login Admin."
           },
           "response": []
@@ -752,8 +1207,22 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
             "description": "Jalankan paling akhir setelah semua folder. Logout sesi login terakhir ({{token}}) dan menonaktifkan baris user_sessions. Semua token di Postman ikut dibersihkan; sesi akun lain di database tidak dicabut."
           },
           "response": []

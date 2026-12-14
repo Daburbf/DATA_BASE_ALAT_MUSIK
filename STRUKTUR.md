@@ -50,39 +50,7 @@ HTTP Request
 4. Tambahkan grant/execute di `20260831_create_toko_privileges.sql` kalau object dipakai role non-owner.
 5. Panggil dari repository terkait, lalu jalankan `bun run migrate` dan testing.
 
-Contoh kerangka procedure dengan transaksi:
-
-```sql
-CREATE OR REPLACE PROCEDURE nama_procedure_baru(
-    p_input INT,
-    INOUT p_hasil VARCHAR
-)
-LANGUAGE plpgsql
-AS $$
-BEGIN
-    IF p_input IS NULL THEN
-        ROLLBACK;
-        RAISE EXCEPTION 'Input tidak boleh NULL';
-    END IF;
-
-    -- tulis perubahan data di sini
-
-    COMMIT;
-    p_hasil := 'Berhasil';
-END;
-$$;
-```
-
-Contoh transaksi manual di SQL client:
-
-```sql
-BEGIN;
--- beberapa query yang harus sukses semua
-COMMIT;
--- kalau ada error: ROLLBACK;
-```
-
-> Catatan: `bun run migrate` menjalankan `DROP SCHEMA public CASCADE`, jadi semua object dan data akan dibuat ulang dari file migrasi + seed.
+Prosedur dengan SECURITY DEFINER memakai transaksi pemanggil. RAISE EXCEPTION menggagalkan perubahan dalam CALL. Lihat transaksi_commit_rollback.sql untuk latihan manual.
 
 ## Cara Menambah Endpoint
 
@@ -96,66 +64,15 @@ Urutan yang disarankan:
 6. Kalau modul baru, daftarkan router di `src/routes/index.ts`.
 7. Tambah request + test assertion di collection Postman.
 
-## Koneksi PostgreSQL (Lokal)
+## Koneksi dan pengujian
 
-| Pengaturan | Nilai |
-|---|---|
-| Host | `localhost` |
-| Port | `5432` |
-| Database | `toko_alat_musik` |
-| User | `toko_user` |
-| Password | `TokoMusik123` |
+Ikuti [panduan instalasi](README.md). Setup awal memakai setup_roles.sql. Koneksi API dipisah di pools.ts. Migrasi 20261214_order_history.sql menyiapkan status, relasi dan indeks unik sebelum view dibuat. Urutan sebenarnya ada di migrate.ts.
 
-Contoh eksekusi lewat `psql`:
+Untuk uji integrasi, siapkan database khusus bernama toko_test milik toko_user pada server yang sudah memiliki ketiga login. Pakai data contoh saja. Pengujian membuat akun dan pesanan, membutuhkan port 35129 dan mengubah data pada database uji.
 
 ```powershell
-$env:PGPASSWORD="TokoMusik123"
-psql -h localhost -p 5432 -U toko_user -d toko_alat_musik
+$env:DB_NAME = 'toko_test'
+bun run migrate
+bun tests/orders.integration.ts
+Remove-Item Env:DB_NAME
 ```
-
-Kalau database/role belum ada, jalankan sebagai superuser PostgreSQL:
-
-```sql
-CREATE USER toko_user WITH PASSWORD 'TokoMusik123';
-CREATE DATABASE toko_alat_musik OWNER toko_user;
-```
-
-File `.env` (tidak ikut di-push) harus berisi:
-
-```env
-PORT=3000
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=toko_user
-DB_PASSWORD=TokoMusik123
-DB_NAME=toko_alat_musik
-JWT_SECRET=isi_random_hex_64_karakter
-```
-
-> Password di atas hanya untuk pengembangan lokal. Jangan pakai password yang sama di production.
-
-## Testing
-
-```bash
-bun run migrate      # reset schema + seed
-bun run typecheck    # cek TypeScript
-bun dev              # jalankan server
-```
-
-Uji seluruh collection Postman dari terminal:
-
-```bash
-bunx newman run "toko-alat-musik-api/toko-alat-musik-api.postman_collection.json" \
-  -e "toko-alat-musik-api/toko-alat-musik-local.postman_environment.json"
-```
-
-Sesudah testing, jalankan `bun run migrate` lagi kalau ingin mengembalikan database ke kondisi seed.
-
-## Komentar Penunjuk
-
-Di bagian atas tiap file ada satu baris penjelasan isi file. Di bagian bawah file utama ada komentar santai yang menunjukkan tempat menambah kode, contohnya:
-
-- `// Mau tambah endpoint auth? Taruh di sini.`
-- `-- Mau tambah procedure atau transaksi pesanan? Taruh di sini.`
-
-Tambahkan kode baru tepat di atas komentar tersebut.

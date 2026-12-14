@@ -17,11 +17,12 @@ RETURNS TABLE (
     created_at TIMESTAMP,
     updated_at TIMESTAMP
 )
-LANGUAGE plpgsql
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
     RETURN QUERY
-      SELECT 
+      SELECT
          alat_musik.id,
          alat_musik.name,
          alat_musik.category,
@@ -83,11 +84,11 @@ CREATE OR REPLACE PROCEDURE create_alat_musik(
     p_stock_quantity INT,
     INOUT p_alat_id INT
 )
-LANGUAGE plpgsql
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
     IF p_name IS NULL OR p_category IS NULL OR p_brand IS NULL OR p_price IS NULL OR p_stock_quantity IS NULL THEN
-        ROLLBACK;
         RAISE EXCEPTION 'Required parameters must not be NULL';
     END IF;
 
@@ -96,8 +97,6 @@ BEGIN
     INSERT INTO alat_musik (name, category, brand, price, stock_quantity)
     VALUES (p_name, p_category, p_brand, p_price, p_stock_quantity)
     RETURNING alat_musik.id INTO p_alat_id;
-
-    COMMIT;
 END;
 $$;
 
@@ -107,16 +106,15 @@ CREATE OR REPLACE PROCEDURE delete_alat_musik(
     p_id INT,
     INOUT p_result VARCHAR
 )
-LANGUAGE plpgsql
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
     IF p_id IS NULL THEN
-        ROLLBACK;
         RAISE EXCEPTION 'Required parameters must not be NULL';
     END IF;
 
     IF NOT EXISTS (SELECT 1 FROM alat_musik WHERE alat_musik.id = p_id) THEN
-        ROLLBACK;
         RAISE EXCEPTION 'Alat musik with ID % not found', p_id;
     END IF;
 
@@ -134,8 +132,6 @@ BEGIN
 
         p_result := 'Alat musik dihapus permanen (hard delete)';
     END IF;
-
-    COMMIT;
 END;
 $$;
 
@@ -150,7 +146,8 @@ CREATE OR REPLACE PROCEDURE update_alat_musik(
     p_stock_quantity INT DEFAULT NULL,
     p_is_active BOOLEAN DEFAULT NULL
 )
-LANGUAGE plpgsql
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
     PERFORM validate_alat_musik_input_optional(p_price, p_stock_quantity);
@@ -166,12 +163,7 @@ BEGIN
     WHERE id = p_id;
 
     IF NOT FOUND THEN
-        ROLLBACK;
         RAISE EXCEPTION 'Alat musik with ID % not found', p_id;
     END IF;
-
-    COMMIT;
 END;
 $$;
-
--- Mau tambah function/procedure alat musik? Taruh di sini.

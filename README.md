@@ -18,40 +18,43 @@ cp .env.example .env
 bun -e "console.log(crypto.randomUUID().replaceAll('-', '') + crypto.randomUUID().replaceAll('-', ''))"
 ```
 
-### Run Database Migrations
-```bash
-bun run migrate
+### Menyiapkan PostgreSQL
+
+Gunakan database khusus proyek dengan pemilik `toko_user`. Di instalasi baru, buat dahulu lewat psql sebagai administrator.
+
+```sql
+CREATE ROLE toko_user LOGIN;
+\password toko_user
+CREATE DATABASE toko_alat_musik OWNER toko_user;
 ```
 
-### Start Development Server
+Jalankan satu kali per server dari folder proyek. Skrip ini memakai perintah interaktif psql dan memerlukan administrator PostgreSQL.
+
+```powershell
+& 'C:\Program Files\PostgreSQL\18\bin\psql.exe' -U postgres -h localhost -d toko_alat_musik -f src/database/setup_roles.sql
+```
+
+Pilih tiga password berbeda. Isi variabel berikut di `.env` sesuai urutan prompt.
+
+| Login | Variabel | Pemakaian |
+|---|---|---|
+| toko_customer | DB_CUSTOMER_PASSWORD | Katalog aktif, pesanan sendiri |
+| toko_admin | DB_ADMIN_PASSWORD | Katalog, pesanan, laporan dan daftar sesi |
+| toko_auth | DB_AUTH_PASSWORD | Registrasi dan sesi |
+| toko_user | DB_PASSWORD | Migrasi saja |
+
+Cadangkan data lama. Matikan server API saat migrasi. Perintah migrasi membuat tabel dan data contoh hanya bila tabel orders belum ada. Pembaruan menggabungkan detail duplikat dengan harga sama. Perbedaan harga membatalkan migrasi agar bisa ditinjau. Kredensial pemilik cukup disediakan pada proses migrasi.
+
 ```bash
+bun run migrate
+bun run typecheck
 bun dev
 ```
 
-Server akan aktif di `http://localhost:3000`.
-
-### Koneksi PostgreSQL
-| Pengaturan | Nilai |
-|---|---|
-| Host | `localhost` |
-| Port | `5432` |
-| Database | `toko_alat_musik` |
-| User | `toko_user` |
-| Password | `TokoMusik123` |
-
-Eksekusi lewat `psql`:
-
-```powershell
-$env:PGPASSWORD="TokoMusik123"
-psql -h localhost -p 5432 -U toko_user -d toko_alat_musik
-```
-
-> Password ini hanya untuk pengembangan lokal, jangan dipakai di production.
-
----
+Pesanan lama berstatus `completed`. Checkout baru menghasilkan `pending`. Admin memakai `PATCH /api/v1/orders/:id/complete` untuk menyelesaikannya. Pemilik atau admin dapat membatalkan pesanan pending maupun completed. Pembatalan menyimpan nota, memulihkan stok sekali dan mengoreksi laporan bulan pemesanan. Pembatalan berulang menghasilkan 409.
 
 ## Struktur Proyek
-Panduan lengkap ada di [`STRUKTUR.md`](STRUKTUR.md): peta folder, peta file SQL, alur request, dan cara menambah procedure/transaksi/endpoint. Tiap file source dan SQL punya komentar singkat di atas serta petunjuk sederhana di bagian bawah tentang tempat menambah kode.
+Panduan lengkap ada di [`STRUKTUR.md`](STRUKTUR.md): peta folder, peta file SQL, alur request, dan cara menambah procedure/transaksi/endpoint.
 
 ---
 ## Task Checklist & Implementation Status
@@ -84,18 +87,18 @@ Panduan lengkap ada di [`STRUKTUR.md`](STRUKTUR.md): peta folder, peta file SQL,
   - `get_total_revenue_by_month(p_year, p_month)`
   - `get_alat_musik_by_id(p_id)`
   - `get_user_with_password_by_email(p_email)`
-  - `get_order_by_id(p_order_id)`
-  - `get_orders_by_user_id(p_user_id)`
+  - `get_order_by_id(p_token, p_order_id)`
+  - `list_orders(p_token)`
   - `validate_alat_musik_input_required(...)`
   - `validate_alat_musik_input_optional(...)`
-  - `validate_user_exists(p_user_id)`
-  - `validate_and_get_alat_musik(p_alat_id, p_quantity)`
+  - `order_actor(p_token)`
 - [x] **Stored Procedures**:
   - `create_alat_musik(...)`
   - `update_alat_musik(...)`
   - `delete_alat_musik(...)`
   - `register_user(...)`
   - `process_order_checkout(...)`
+  - `complete_order(p_token, p_order_id)`
   - `process_order_cancel(...)`
 - [x] **Views**:
   - `vw_all_alat_musik` (semua alat musik, termasuk yang nonaktif)
@@ -111,8 +114,8 @@ Panduan lengkap ada di [`STRUKTUR.md`](STRUKTUR.md): peta folder, peta file SQL,
   - `trigger_set_updated_at_*` (Memperbarui `updated_at` otomatis pada UPDATE)
   - `trigger_alat_musik_before_update` (Validasi stok tidak boleh negatif)
 - [x] **Role Privileges & Database Security**:
-  - Script pembuatan user & grant: [`src/database/migrations/20260831_create_toko_privileges.sql`](src/database/migrations/20260831_create_toko_privileges.sql)
-  - User: `toko_user` (Aplikasi/Owner)
+  - Hak akses: [`src/database/migrations/20260831_create_toko_privileges.sql`](src/database/migrations/20260831_create_toko_privileges.sql)
+  - User: `toko_user` (Owner migrasi)
   - Role: `admin_role` & `pelanggan_role` (Least Privilege: pembatasan akses tabel langsung dan pemberian akses khusus view & stored procedure)
 
 ### Transaction Processing (TCL)
@@ -136,9 +139,9 @@ Pengujian API menggunakan koleksi Postman yang telah disediakan pada folder `tok
    - Login Admin mengisi `{{adminToken}}`, Login Customer mengisi `{{customerToken}}`, sedangkan `{{token}}` menyimpan sesi login terakhir untuk endpoint bersama seperti Get Profile dan Logout.
    - Setiap akun hanya memiliki satu sesi aktif: login ulang akun yang sama otomatis mencabut token lama. Login akun berbeda (admin vs customer) tidak saling mencabut, sehingga keduanya bisa diuji bersamaan.
 4. **Urutan Pengujian**:
-   - **RBAC Test** membuktikan customer tidak bisa membuat alat musik, membuka laporan, melihat sesi, atau membaca pesanan customer lain (403).
+   - **RBAC Test** membuktikan customer tidak bisa membuat alat musik, membuka laporan, melihat sesi, (403), atau membaca pesanan customer lain (404).
    - **Alat Musik** dijalankan berurutan: Create -> Update -> Delete (hard delete), lalu Soft Delete -> Restore untuk alat musik yang sudah dipakai pesanan.
-   - **Orders** dijalankan berurutan: Order Checkout -> Get My Orders / Get Order Details -> Cancel Order.
+   - **Orders** dijalankan berurutan: Order Checkout -> Get My Orders / Get Order Details -> Complete Order -> Cancel Order.
 5. **Logout**:
    - Jalankan **Cleanup -> Logout** paling akhir setelah semua folder selesai.
    - Request ini mencabut sesi `{{token}}` di database dan membersihkan semua token dari Postman. Sesi akun lain tidak dicabut.

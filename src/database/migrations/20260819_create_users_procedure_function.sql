@@ -8,16 +8,15 @@ CREATE OR REPLACE PROCEDURE register_user(
     p_password VARCHAR,
     INOUT p_user_id INT
 )
-LANGUAGE plpgsql
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
     IF p_email IS NULL OR p_password IS NULL THEN
-        ROLLBACK;
         RAISE EXCEPTION 'Required parameters must not be NULL';
     END IF;
 
     IF EXISTS (SELECT 1 FROM users WHERE users.email = p_email) THEN
-        ROLLBACK;
         RAISE EXCEPTION 'Email already registered';
     END IF;
 
@@ -29,8 +28,6 @@ BEGIN
         'customer'
     )
     RETURNING users.id INTO p_user_id;
-
-    COMMIT;
 END;
 $$;
 
@@ -40,7 +37,8 @@ CREATE OR REPLACE FUNCTION get_user_with_password_by_email(
     p_email VARCHAR
 )
 RETURNS TABLE (id INT, name VARCHAR, email VARCHAR, password VARCHAR, role user_role, created_at TIMESTAMP, updated_at TIMESTAMP)
-LANGUAGE plpgsql
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
     RETURN QUERY
@@ -63,16 +61,15 @@ CREATE OR REPLACE PROCEDURE create_user_session(
     p_token VARCHAR,
     p_expires_at TIMESTAMP
 )
-LANGUAGE plpgsql
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
     IF p_user_id IS NULL OR p_token IS NULL OR p_expires_at IS NULL THEN
-        ROLLBACK;
         RAISE EXCEPTION 'Required session parameters must not be NULL';
     END IF;
 
     IF NOT EXISTS (SELECT 1 FROM users WHERE users.id = p_user_id) THEN
-        ROLLBACK;
         RAISE EXCEPTION 'User with ID % does not exist', p_user_id;
     END IF;
 
@@ -89,19 +86,17 @@ BEGIN
 
     INSERT INTO user_sessions (user_id, token, is_active, login_at, expires_at)
     VALUES (p_user_id, p_token, TRUE, NOW(), p_expires_at);
-
-    COMMIT;
 END;
 $$;
 
 CREATE OR REPLACE PROCEDURE logout_user_session(
     p_token VARCHAR
 )
-LANGUAGE plpgsql
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
     IF p_token IS NULL THEN
-        ROLLBACK;
         RAISE EXCEPTION 'Token must not be NULL';
     END IF;
 
@@ -112,11 +107,8 @@ BEGIN
     WHERE token = p_token AND is_active = TRUE;
 
     IF NOT FOUND THEN
-        ROLLBACK;
         RAISE EXCEPTION 'Active session not found or already logged out';
     END IF;
-
-    COMMIT;
 END;
 $$;
 
@@ -137,7 +129,8 @@ RETURNS TABLE (
     logout_at TIMESTAMP,
     expires_at TIMESTAMP
 )
-LANGUAGE plpgsql
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
     RETURN QUERY
@@ -161,5 +154,3 @@ BEGIN
         LIMIT 1;
 END;
 $$;
-
--- Mau tambah function/procedure auth? Taruh di sini.

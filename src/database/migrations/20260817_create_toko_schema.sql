@@ -1,9 +1,5 @@
 -- Tabel, enum, relasi, dan index toko alat musik.
 
-DROP SCHEMA public CASCADE;
-CREATE SCHEMA public;
-
--- enum
 -- Role user: admin mengelola katalog, customer melakukan checkout.
 CREATE TYPE user_role AS ENUM ('admin', 'customer');
 
@@ -115,5 +111,3 @@ COMMENT ON TABLE user_sessions IS 'Sesi JWT; satu sesi aktif per akun.';
 COMMENT ON COLUMN user_sessions.token IS 'JWT unik untuk request terautentikasi.';
 COMMENT ON COLUMN user_sessions.is_active IS 'FALSE setelah logout atau login ulang akun yang sama.';
 COMMENT ON COLUMN user_sessions.expires_at IS 'Batas waktu berlaku token/sesi.';
-
--- Mau tambah tabel atau index? Taruh di sini.

@@ -37,7 +37,9 @@ SELECT
     users.email,
     orders.order_date,
     COALESCE(SUM(order_details.quantity), 0) AS total_items,
-    COALESCE(SUM(order_details.price * order_details.quantity), 0) AS total_price
+    COALESCE(SUM(order_details.price * order_details.quantity), 0) AS total_price,
+    orders.status,
+    orders.cancelled_at
 FROM orders
 INNER JOIN users
     ON orders.user_id = users.id
@@ -51,27 +53,20 @@ GROUP BY
     orders.order_date
 ORDER BY orders.id ASC;
 
--- Laporan ringkasan pendapatan per bulan (untuk endpoint reports/dashboard)
 CREATE OR REPLACE VIEW vw_monthly_revenue_summary AS
 SELECT
-   EXTRACT(YEAR FROM orders.order_date)::INT AS year,
-   EXTRACT(MONTH FROM orders.order_date)::INT AS month,
-   COUNT(DISTINCT orders.id) AS total_orders,
-   COUNT(DISTINCT orders.user_id) AS unique_customers,
-   COALESCE(SUM(order_details.quantity), 0) AS total_items_sold,
-   COALESCE(SUM(order_details.quantity * order_details.price), 0) AS total_revenue,
-   COALESCE(
-      ROUND(
-         SUM(order_details.quantity * order_details.price) 
-         / NULLIF(COUNT(DISTINCT orders.id), 0),
-         2),
-      0) AS avg_order_value
-FROM orders
-LEFT JOIN order_details
-    ON orders.id = order_details.order_id
+    EXTRACT(YEAR FROM order_date)::INT AS year,
+    EXTRACT(MONTH FROM order_date)::INT AS month,
+    COUNT(*) AS total_orders,
+    COUNT(DISTINCT user_id) AS unique_customers,
+    SUM(total_items)::BIGINT AS total_items_sold,
+    SUM(total_price) AS total_revenue,
+    ROUND(AVG(total_price), 2) AS avg_order_value
+FROM vw_all_orders
+WHERE status = 'completed'
 GROUP BY
-    EXTRACT(YEAR FROM orders.order_date),
-    EXTRACT(MONTH FROM orders.order_date)
+    EXTRACT(YEAR FROM order_date),
+    EXTRACT(MONTH FROM order_date)
 ORDER BY year DESC, month DESC;
 
 CREATE OR REPLACE VIEW vw_order_details AS
@@ -88,7 +83,9 @@ SELECT
     alat_musik.brand,
     order_details.quantity,
     order_details.price,
-    (order_details.quantity * order_details.price)::NUMERIC(12, 2) AS subtotal
+    (order_details.quantity * order_details.price)::NUMERIC(12, 2) AS subtotal,
+    orders.status,
+    orders.cancelled_at
 FROM order_details
 INNER JOIN orders ON order_details.order_id = orders.id
 INNER JOIN users ON orders.user_id = users.id
@@ -121,5 +118,3 @@ COMMENT ON VIEW vw_all_orders IS 'Ringkasan semua pesanan beserta customer dan t
 COMMENT ON VIEW vw_monthly_revenue_summary IS 'Agregasi pendapatan per bulan untuk laporan admin.';
 COMMENT ON VIEW vw_order_details IS 'Detail item pesanan beserta data customer dan alat musik.';
 COMMENT ON VIEW vw_user_sessions IS 'Daftar sesi login beserta status aktif/expired.';
-
--- Mau tambah view? Taruh di sini.

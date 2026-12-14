@@ -2,7 +2,8 @@
 
 import { loginSchema, registerSchema } from "@models/auth.model";
 import { getAllSessions, getAuthUser, loginUser, logoutUser, registerUser } from "@services/auth.service";
-import { ValidationError } from "@app-types/app-error";
+import { AppError, ValidationError } from "@app-types/app-error";
+import { findActiveSessionByToken } from "@repositories/auth.repository";
 import { asyncHandler } from "@lib/async-handler";
 import type { Request, Response } from "express";
 
@@ -23,6 +24,11 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const login = asyncHandler(async (req: Request, res: Response) => {
+   const token = req.headers.authorization?.match(/^Bearer (.+)$/i)?.[1];
+   if (token && await findActiveSessionByToken(token)) {
+      throw new AppError("Logout terlebih dahulu sebelum masuk ke akun lain", 409);
+   }
+
    const result = loginSchema.safeParse(req.body);
 
    if (!result.success) {
