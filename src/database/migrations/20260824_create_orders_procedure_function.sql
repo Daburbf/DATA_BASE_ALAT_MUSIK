@@ -1,8 +1,4 @@
--- ============================================================================
--- FILE   : src/database/migrations/20260824_create_orders_procedure_function.sql
--- TUJUAN : Function baca order + procedure checkout/cancel dengan transaksi, validasi stok, dan row locking.
--- PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
--- ============================================================================
+-- Function baca pesanan dan procedure checkout/cancel dengan transaksi, cek stok, dan row locking.
 
 -- get_all_orders() dikonversi menjadi VIEW vw_all_orders
 -- (lihat: 20260827_create_toko_views.sql)
@@ -227,4 +223,4 @@ BEGIN
 END;
 $$;
 
--- [TANDA TAMBAH PROCEDURE/TRANSAKSI ORDER] Tambahkan function/procedure/transaksi order baru di atas baris ini.
+-- Mau tambah procedure atau transaksi pesanan? Taruh di sini.

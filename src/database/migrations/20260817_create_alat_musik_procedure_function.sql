@@ -1,8 +1,4 @@
--- ============================================================================
--- FILE   : src/database/migrations/20260817_create_alat_musik_procedure_function.sql
--- TUJUAN : Function baca + procedure CRUD alat musik, termasuk soft delete, hard delete, dan restore.
--- PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
--- ============================================================================
+-- Function dan procedure alat musik: baca, create, update, delete, dan restore.
 
 -- get_all_alat_musik() dikonversi menjadi VIEW vw_all_alat_musik
 -- (lihat: 20260827_create_toko_views.sql)
@@ -178,4 +174,4 @@ BEGIN
 END;
 $$;
 
--- [TANDA TAMBAH PROCEDURE ALAT MUSIK] Tambahkan function/procedure alat musik baru di atas baris ini.
+-- Mau tambah function/procedure alat musik? Taruh di sini.

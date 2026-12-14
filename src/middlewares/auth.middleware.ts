@@ -1,8 +1,4 @@
-/**
- * FILE: src/middlewares/auth.middleware.ts
- * TUJUAN: Middleware autentikasi: verifikasi JWT dan validasi sesi aktif di database.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Cek JWT dan pastikan sesinya masih aktif di database.
 
 import { AppError } from "@app-types/app-error";
 import * as AuthRepository from "@repositories/auth.repository";
@@ -54,4 +50,4 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
 	}
 }
 
-// [TANDA TAMBAH MIDDLEWARE AUTH] Tambahkan aturan autentikasi baru di atas baris ini.
+// Mau ubah aturan autentikasi? Taruh di sini.

@@ -1,8 +1,4 @@
-/**
- * FILE: src/types/app-error.ts
- * TUJUAN: Class error aplikasi beserta status HTTP-nya.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Error aplikasi dengan status HTTP.
 
 export class AppError extends Error {
 	public readonly statusCode: number;

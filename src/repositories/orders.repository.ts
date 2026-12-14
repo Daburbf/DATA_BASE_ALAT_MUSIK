@@ -1,8 +1,4 @@
-/**
- * FILE: src/repositories/orders.repository.ts
- * TUJUAN: Akses database pesanan: view/function baca dan procedure checkout/cancel.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Query pesanan: view/function baca dan procedure checkout/cancel.
 
 import type {
    CreateOrderDto,
@@ -79,4 +75,4 @@ export async function cancelOrderById(userId: number, orderId: number): Promise<
    return result?.p_result ?? "Order canceled successfully";
 }
 
-// [TANDA TAMBAH QUERY ORDER] Tambahkan query/procedure order baru di atas baris ini.
+// Mau tambah query pesanan? Taruh di sini.

@@ -1,8 +1,4 @@
-/**
- * FILE: src/routes/orders.route.ts
- * TUJUAN: Route pesanan: list/detail, checkout customer, dan pembatalan pesanan.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Endpoint pesanan: lihat, checkout customer, dan batalkan pesanan.
 
 import {
    cancelOrderHandler,
@@ -23,4 +19,4 @@ router.delete("/:id", authenticate, cancelOrderHandler);
 
 export default router;
 
-// [TANDA TAMBAH ROUTE ORDER] Tambahkan endpoint order baru di atas baris ini.
+// Mau tambah endpoint pesanan? Taruh di sini.

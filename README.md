@@ -51,7 +51,7 @@ psql -h localhost -p 5432 -U toko_user -d toko_alat_musik
 ---
 
 ## Struktur Proyek
-Panduan lengkap ada di [`STRUKTUR.md`](STRUKTUR.md): peta folder, peta file SQL, alur request, dan cara menambah procedure/transaksi/endpoint. Setiap file source dan SQL juga punya header `PENANDA STRUKTUR` serta marker `[TANDA TAMBAH ...]` di bagian bawah file.
+Panduan lengkap ada di [`STRUKTUR.md`](STRUKTUR.md): peta folder, peta file SQL, alur request, dan cara menambah procedure/transaksi/endpoint. Tiap file source dan SQL punya komentar singkat di atas serta petunjuk sederhana di bagian bawah tentang tempat menambah kode.
 
 ---
 ## Task Checklist & Implementation Status

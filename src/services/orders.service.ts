@@ -1,8 +1,4 @@
-/**
- * FILE: src/services/orders.service.ts
- * TUJUAN: Logika bisnis pesanan: scoping customer, cek kepemilikan, checkout, dan cancel.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Logika pesanan: batasi akses customer, cek pemilik, checkout, dan cancel.
 
 import type { CreateOrderDto, Order, OrderWithDetails } from "@models/orders.model";
 import { ForbiddenError, NotFoundError } from "@app-types/app-error";
@@ -56,4 +52,4 @@ export async function cancelOrder(
 	return await OrdersRepository.cancelOrderById(userId, orderId);
 }
 
-// [TANDA TAMBAH SERVICE ORDER] Tambahkan logika order baru di atas baris ini.
+// Mau tambah logika pesanan? Taruh di sini.

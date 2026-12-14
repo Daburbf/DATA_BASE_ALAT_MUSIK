@@ -1,8 +1,4 @@
-/**
- * FILE: src/database/migrate.ts
- * TUJUAN: Menjalankan file migrasi berurutan; urutan penting: schema, trigger, seed, lalu object SQL.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Jalankan file migrasi berurutan: schema, trigger, seed, lalu object SQL.
 
 import { sql } from "./db";
 
@@ -41,4 +37,4 @@ async function migrate() {
 
 migrate();
 
-// [TANDA TAMBAH MIGRASI] Tambahkan file migrasi baru ke array migrationFiles sesuai urutan dependency.
+// Mau tambah migrasi baru? Daftarkan di array migrationFiles sesuai urutan.

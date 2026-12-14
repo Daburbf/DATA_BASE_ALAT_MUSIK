@@ -1,8 +1,4 @@
--- ============================================================================
--- FILE   : src/database/migrations/20260817_seed_toko_data.sql
--- TUJUAN : Data awal untuk demo dan pengujian (user, alat musik, order).
--- PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
--- ============================================================================
+-- Data awal buat demo dan testing.
 
 INSERT INTO alat_musik (name, category, brand, price, stock_quantity)
 VALUES
@@ -38,4 +34,4 @@ VALUES
     (2, 7, 1, 2800000, NOW(), NOW()),
     (3, 5, 1, 7500000, NOW(), NOW());
 
--- [TANDA TAMBAH SEED] Tambahkan data seed baru di atas baris ini.
+-- Mau tambah data seed? Taruh di sini.

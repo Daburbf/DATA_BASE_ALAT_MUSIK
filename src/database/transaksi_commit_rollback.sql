@@ -1,8 +1,4 @@
--- ============================================================================
--- FILE   : src/database/transaksi_commit_rollback.sql
--- TUJUAN : Demo COMMIT, ROLLBACK, dan row locking; file ini tidak dijalankan otomatis oleh migrate.
--- PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
--- ============================================================================
+-- Contoh COMMIT, ROLLBACK, dan row locking. File ini tidak dijalankan otomatis.
 
 -- commit (COMMIT dijalankan langsung di dalam stored procedure process_order_checkout)
 SELECT id, name, stock_quantity FROM alat_musik WHERE id = 1;
@@ -21,4 +17,4 @@ BEGIN;
 SELECT * FROM alat_musik WHERE id = 1 FOR UPDATE;
 COMMIT;
 
--- [TANDA TAMBAH TRANSAKSI] Tambahkan contoh transaksi/rollback baru di atas baris ini.
+-- Mau tambah contoh transaksi lain? Taruh di sini.

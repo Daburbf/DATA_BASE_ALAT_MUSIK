@@ -1,8 +1,4 @@
-/**
- * FILE: src/services/auth.service.ts
- * TUJUAN: Logika auth: register, login, pembuatan JWT, sesi, dan logout.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Logika auth: register, login, JWT, sesi, dan logout.
 
 import type { LoginDto, LoginResponse, RegisterDto } from "@models/auth.model";
 import { UnauthorizedError } from "@app-types/app-error";
@@ -91,4 +87,4 @@ export function getAuthUser(req: Request) {
 	return req.user;
 }
 
-// [TANDA TAMBAH SERVICE AUTH] Tambahkan logika auth baru di atas baris ini.
+// Mau tambah logika auth? Taruh di sini.

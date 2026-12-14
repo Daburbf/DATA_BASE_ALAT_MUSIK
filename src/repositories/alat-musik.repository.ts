@@ -1,8 +1,4 @@
-/**
- * FILE: src/repositories/alat-musik.repository.ts
- * TUJUAN: Akses database alat musik: view katalog dan procedure CRUD/soft-delete.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Query alat musik: view katalog dan procedure CRUD/delete.
 
 import type { AlatMusik, CreateAlatMusikDto, UpdateAlatMusikDto } from "@models/alat-musik.model";
 import { sql } from "../database/db";
@@ -60,4 +56,4 @@ export async function deleteAlatMusikById(id: number): Promise<string | null> {
 	return result?.p_result ?? "Alat musik deleted";
 }
 
-// [TANDA TAMBAH QUERY ALAT MUSIK] Tambahkan query/procedure alat musik baru di atas baris ini.
+// Mau tambah query alat musik? Taruh di sini.

@@ -1,8 +1,4 @@
-/**
- * FILE: src/routes/alat-musik.route.ts
- * TUJUAN: Route katalog alat musik; endpoint tulis dibatasi role admin.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Endpoint katalog alat musik; create, update, dan delete khusus admin.
 
 import { create, destroy, index, show, update } from "@controllers/alat-musik.controller";
 import { authenticate } from "@middlewares/auth.middleware";
@@ -21,4 +17,4 @@ router.delete("/:id", authenticate, authorize("admin"), destroy);
 
 export default router;
 
-// [TANDA TAMBAH ROUTE ALAT MUSIK] Tambahkan endpoint alat musik baru di atas baris ini.
+// Mau tambah endpoint alat musik? Taruh di sini.

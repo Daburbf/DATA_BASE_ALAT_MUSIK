@@ -1,8 +1,4 @@
-/**
- * FILE: src/repositories/auth.repository.ts
- * TUJUAN: Akses database auth: function/procedure users dan user_sessions.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Query auth: function/procedure user dan sesi login.
 
 import type { User } from "@models/users.model";
 import { sql } from "../database/db";
@@ -70,4 +66,4 @@ export async function findAllSessions(): Promise<UserSessionView[]> {
 	return await sql<UserSessionView[]>`SELECT * FROM vw_user_sessions`;
 }
 
-// [TANDA TAMBAH QUERY AUTH] Tambahkan pemanggilan function/procedure auth baru di atas baris ini.
+// Mau tambah query auth? Taruh di sini.

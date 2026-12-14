@@ -1,8 +1,4 @@
-/**
- * FILE: src/controllers/auth.controller.ts
- * TUJUAN: Controller auth: validasi body, panggil auth.service, lalu kirim response JSON.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Handler auth: validasi input, panggil service, lalu kirim response.
 
 import { loginSchema, registerSchema } from "@models/auth.model";
 import { getAllSessions, getAuthUser, loginUser, logoutUser, registerUser } from "@services/auth.service";
@@ -71,4 +67,4 @@ export const listSessions = asyncHandler(async (_req: Request, res: Response) =>
    });
 });
 
-// [TANDA TAMBAH CONTROLLER AUTH] Tambahkan handler auth baru di atas baris ini.
+// Mau tambah handler auth? Taruh di sini.

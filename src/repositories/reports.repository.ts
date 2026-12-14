@@ -1,8 +1,4 @@
-/**
- * FILE: src/repositories/reports.repository.ts
- * TUJUAN: Akses database laporan: membaca view vw_monthly_revenue_summary.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Query laporan: baca view ringkasan pendapatan bulanan.
 
 import type { MonthlyRevenueSummary } from "@models/reports.model";
 import { sql } from "../database/db";
@@ -21,4 +17,4 @@ export async function getMonthlyRevenueSummary(): Promise<MonthlyRevenueSummary[
 	}));
 }
 
-// [TANDA TAMBAH QUERY REPORT] Tambahkan query laporan baru di atas baris ini.
+// Mau tambah query laporan? Taruh di sini.

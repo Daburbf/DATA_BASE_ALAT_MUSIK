@@ -1,8 +1,4 @@
-/**
- * FILE: src/routes/reports.route.ts
- * TUJUAN: Route laporan penjualan; hanya untuk admin.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Endpoint laporan penjualan, khusus admin.
 
 import { revenueReport } from "@controllers/reports.controller";
 import { authenticate } from "@middlewares/auth.middleware";
@@ -15,4 +11,4 @@ router.get("/revenue", authenticate, authorize("admin"), revenueReport);
 
 export default router;
 
-// [TANDA TAMBAH ROUTE REPORT] Tambahkan endpoint laporan baru di atas baris ini.
+// Mau tambah laporan baru? Taruh di sini.

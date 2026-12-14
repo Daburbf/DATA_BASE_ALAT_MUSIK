@@ -1,8 +1,4 @@
-/**
- * FILE: src/models/auth.model.ts
- * TUJUAN: Schema Zod dan tipe untuk request/response autentikasi.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Schema dan tipe request/response auth.
 
 import { z } from "zod";
 import { publicUserSchema } from "./users.model";
@@ -51,4 +47,4 @@ export type RegisterDto = z.infer<typeof registerSchema>;
 export type LoginDto = z.infer<typeof loginSchema>;
 export type LoginResponse = z.infer<typeof loginResponseSchema>;
 
-// [TANDA TAMBAH MODEL AUTH] Tambahkan schema/tipe auth baru di atas baris ini.
+// Mau tambah schema auth? Taruh di sini.

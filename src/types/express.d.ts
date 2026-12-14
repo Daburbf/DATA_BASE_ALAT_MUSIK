@@ -1,8 +1,4 @@
-/**
- * FILE: src/types/express.d.ts
- * TUJUAN: Tipe tambahan Request Express: user terautentikasi dan token aktif.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Tambahan tipe Request: user yang login dan token aktif.
 
 export interface AuthUserPayload {
 	userId: number;

@@ -1,8 +1,4 @@
-/**
- * FILE: src/services/alat-musik.service.ts
- * TUJUAN: Logika bisnis alat musik: list, detail, create, update, delete/restore.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Logika alat musik: list, detail, create, update, delete, dan restore.
 
 import type { AlatMusik, CreateAlatMusikDto, UpdateAlatMusikDto } from "@models/alat-musik.model";
 import { NotFoundError } from "@app-types/app-error";
@@ -46,4 +42,4 @@ export async function deleteAlatMusik(id: number): Promise<string> {
 	return message;
 }
 
-// [TANDA TAMBAH SERVICE ALAT MUSIK] Tambahkan logika alat musik baru di atas baris ini.
+// Mau tambah logika alat musik? Taruh di sini.

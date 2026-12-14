@@ -1,6 +1,6 @@
 # Struktur Proyek & Panduan Menambah Fitur
 
-Dokumen ini menjelaskan **isi tiap folder/file**, **alur request**, dan **di mana harus menaruh kode baru**. Setiap file source/SQL juga punya komentar header `PENANDA STRUKTUR` dan marker `[TANDA TAMBAH ...]` di bagian bawah file.
+Dokumen ini menjelaskan **isi tiap folder/file**, **alur request**, dan **di mana harus menaruh kode baru**. Tiap file source/SQL punya komentar singkat di atas dan petunjuk sederhana di bawah tentang tempat menambah kode.
 
 ## Alur Request
 
@@ -45,7 +45,7 @@ HTTP Request
 ## Cara Menambah Procedure / Function / Transaksi
 
 1. Pilih file SQL sesuai modul (lihat tabel di atas).
-2. Letakkan object baru **di atas marker** `-- [TANDA TAMBAH ...]` pada file tersebut.
+2. Letakkan object baru di atas komentar petunjuk di bagian bawah file, misalnya `-- Mau tambah procedure atau transaksi pesanan? Taruh di sini.`
 3. Kalau membuat file migrasi baru, daftarkan di `src/database/migrate.ts` sesuai urutan dependency.
 4. Tambahkan grant/execute di `20260831_create_toko_privileges.sql` kalau object dipakai role non-owner.
 5. Panggil dari repository terkait, lalu jalankan `bun run migrate` dan testing.
@@ -151,16 +151,11 @@ bunx newman run "toko-alat-musik-api/toko-alat-musik-api.postman_collection.json
 
 Sesudah testing, jalankan `bun run migrate` lagi kalau ingin mengembalikan database ke kondisi seed.
 
-## Daftar Penanda
+## Komentar Penunjuk
 
-Cari komentar berikut untuk tahu titik ekstensi:
+Di bagian atas tiap file ada satu baris penjelasan isi file. Di bagian bawah file utama ada komentar santai yang menunjukkan tempat menambah kode, contohnya:
 
-- `[TANDA TAMBAH GLOBAL]` — middleware/router global di `src/app.ts`
-- `[TANDA TAMBAH MODUL]` — router modul baru di `src/routes/index.ts`
-- `[TANDA TAMBAH ROUTE ...]` — endpoint baru di file route
-- `[TANDA TAMBAH CONTROLLER ...]` — handler baru
-- `[TANDA TAMBAH SERVICE ...]` — logika bisnis baru
-- `[TANDA TAMBAH QUERY ...]` — query/procedure baru
-- `[TANDA TAMBAH MODEL ...]` — schema/tipe baru
-- `[TANDA TAMBAH MIDDLEWARE ...]` — middleware/aturan baru
-- `[TANDA TAMBAH TABEL/INDEX]`, `[TANDA TAMBAH PROCEDURE ...]`, `[TANDA TAMBAH TRANSAKSI]`, `[TANDA TAMBAH VIEW]`, `[TANDA TAMBAH TRIGGER]`, `[TANDA TAMBAH GRANT]` — object database baru
+- `// Mau tambah endpoint auth? Taruh di sini.`
+- `-- Mau tambah procedure atau transaksi pesanan? Taruh di sini.`
+
+Tambahkan kode baru tepat di atas komentar tersebut.

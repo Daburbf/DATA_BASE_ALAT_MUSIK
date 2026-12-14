@@ -1,8 +1,4 @@
-/**
- * FILE: src/models/alat-musik.model.ts
- * TUJUAN: Schema Zod dan tipe untuk alat musik, create, update, dan parameter ID.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Schema dan tipe alat musik untuk create, update, dan parameter ID.
 
 import { z } from "zod";
 
@@ -66,4 +62,4 @@ export type CreateAlatMusikDto = z.infer<typeof createAlatMusikSchema>;
 export type UpdateAlatMusikDto = z.infer<typeof updateAlatMusikSchema>;
 export type AlatMusikIdParams = z.infer<typeof alatMusikIdParamSchema>;
 
-// [TANDA TAMBAH MODEL ALAT MUSIK] Tambahkan schema/tipe alat musik baru di atas baris ini.
+// Mau tambah schema alat musik? Taruh di sini.

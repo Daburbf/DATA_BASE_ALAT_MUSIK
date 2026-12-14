@@ -1,8 +1,4 @@
--- ============================================================================
--- FILE   : src/database/migrations/20260831_create_toko_privileges.sql
--- TUJUAN : Role database, grant/revoke, dan default privileges untuk object SQL.
--- PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
--- ============================================================================
+-- Role database, grant/revoke, dan default privileges.
 
 DO $$
 BEGIN
@@ -69,4 +65,4 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public
 ALTER DEFAULT PRIVILEGES IN SCHEMA public
     GRANT EXECUTE ON ROUTINES TO admin_role;
 
--- [TANDA TAMBAH GRANT] Tambahkan grant/revoke untuk object baru di atas baris ini.
+-- Mau tambah grant untuk object baru? Taruh di sini.

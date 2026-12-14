@@ -1,8 +1,4 @@
--- ============================================================================
--- FILE   : src/database/migrations/20260817_create_toko_schema.sql
--- TUJUAN : DDL tabel, enum, relasi, dan index dasar toko alat musik.
--- PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
--- ============================================================================
+-- Tabel, enum, relasi, dan index toko alat musik.
 
 DROP SCHEMA public CASCADE;
 CREATE SCHEMA public;
@@ -120,4 +116,4 @@ COMMENT ON COLUMN user_sessions.token IS 'JWT unik untuk request terautentikasi.
 COMMENT ON COLUMN user_sessions.is_active IS 'FALSE setelah logout atau login ulang akun yang sama.';
 COMMENT ON COLUMN user_sessions.expires_at IS 'Batas waktu berlaku token/sesi.';
 
--- [TANDA TAMBAH TABEL/INDEX] Tambahkan tabel, kolom, atau index baru di atas baris ini.
+-- Mau tambah tabel atau index? Taruh di sini.

@@ -1,8 +1,4 @@
--- ============================================================================
--- FILE   : src/database/migrations/20260819_create_users_procedure_function.sql
--- TUJUAN : Procedure register dan sesi login/logout; function untuk membaca user dan sesi aktif.
--- PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
--- ============================================================================
+-- Procedure register dan sesi login/logout, plus function buat baca user dan sesi.
 
 DROP PROCEDURE IF EXISTS register_user(VARCHAR, VARCHAR);
 
@@ -166,4 +162,4 @@ BEGIN
 END;
 $$;
 
--- [TANDA TAMBAH PROCEDURE USER/AUTH] Tambahkan function/procedure auth baru di atas baris ini.
+-- Mau tambah function/procedure auth? Taruh di sini.

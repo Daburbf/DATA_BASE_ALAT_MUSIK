@@ -1,8 +1,4 @@
-/**
- * FILE: src/controllers/orders.controller.ts
- * TUJUAN: Controller pesanan: list/detail, checkout, dan pembatalan.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Handler pesanan: lihat, checkout, dan batalkan.
 
 import { createOrderSchema, orderIdParamSchema } from "@models/orders.model";
 import { ValidationError } from "@app-types/app-error";
@@ -80,4 +76,4 @@ export const cancelOrderHandler = asyncHandler(async (req: Request, res: Respons
 	});
 });
 
-// [TANDA TAMBAH CONTROLLER ORDER] Tambahkan handler order baru di atas baris ini.
+// Mau tambah handler pesanan? Taruh di sini.

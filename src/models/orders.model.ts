@@ -1,8 +1,4 @@
-/**
- * FILE: src/models/orders.model.ts
- * TUJUAN: Schema Zod dan tipe untuk order, order detail, dan payload checkout.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Schema dan tipe pesanan, detail pesanan, dan payload checkout.
 
 import { z } from "zod";
 
@@ -122,4 +118,4 @@ export type CreateOrderItemDto = z.infer<typeof createOrderItemSchema>;
 export type CreateOrderDto = z.infer<typeof createOrderSchema>;
 export type OrderIdParams = z.infer<typeof orderIdParamSchema>;
 
-// [TANDA TAMBAH MODEL ORDER] Tambahkan schema/tipe order baru di atas baris ini.
+// Mau tambah schema pesanan? Taruh di sini.

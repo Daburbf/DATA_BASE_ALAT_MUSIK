@@ -1,8 +1,4 @@
-/**
- * FILE: src/controllers/reports.controller.ts
- * TUJUAN: Controller laporan: mengembalikan ringkasan pendapatan bulanan.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Handler laporan: kirim ringkasan pendapatan bulanan.
 
 import { asyncHandler } from "@lib/async-handler";
 import { getMonthlyRevenueSummary } from "@services/reports.service";
@@ -18,4 +14,4 @@ export const revenueReport = asyncHandler(async (req: Request, res: Response) =>
    });
 });
 
-// [TANDA TAMBAH CONTROLLER REPORT] Tambahkan handler laporan baru di atas baris ini.
+// Mau tambah handler laporan? Taruh di sini.

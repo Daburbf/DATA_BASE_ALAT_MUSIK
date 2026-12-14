@@ -1,8 +1,4 @@
-/**
- * FILE: src/routes/auth.route.ts
- * TUJUAN: Route autentikasi: register, login, profile, logout, dan daftar sesi (admin).
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Endpoint auth: register, login, profile, logout, dan daftar sesi admin.
 
 import { getProfile, listSessions, login, logout, register } from "@controllers/auth.controller";
 import { authenticate } from "@middlewares/auth.middleware";
@@ -21,4 +17,4 @@ router.get("/sessions", authenticate, authorize("admin"), listSessions);
 
 export default router;
 
-// [TANDA TAMBAH ROUTE AUTH] Tambahkan endpoint auth baru di atas baris ini, lalu buat handler-nya di auth.controller.ts.
+// Mau tambah endpoint auth? Taruh di sini, lalu buat handler-nya di controller.

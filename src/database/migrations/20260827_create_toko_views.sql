@@ -1,8 +1,4 @@
--- ============================================================================
--- FILE   : src/database/migrations/20260827_create_toko_views.sql
--- TUJUAN : View katalog aktif, order, laporan pendapatan, detail order, dan sesi user.
--- PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
--- ============================================================================
+-- View katalog, pesanan, laporan pendapatan, detail pesanan, dan sesi user.
 
 CREATE OR REPLACE VIEW vw_all_alat_musik AS
 SELECT
@@ -126,4 +122,4 @@ COMMENT ON VIEW vw_monthly_revenue_summary IS 'Agregasi pendapatan per bulan unt
 COMMENT ON VIEW vw_order_details IS 'Detail item pesanan beserta data customer dan alat musik.';
 COMMENT ON VIEW vw_user_sessions IS 'Daftar sesi login beserta status aktif/expired.';
 
--- [TANDA TAMBAH VIEW] Tambahkan view baru di atas baris ini.
+-- Mau tambah view? Taruh di sini.

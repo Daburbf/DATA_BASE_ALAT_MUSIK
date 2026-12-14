@@ -1,8 +1,4 @@
-/**
- * FILE: src/routes/index.ts
- * TUJUAN: Router utama /api/v1 yang menggabungkan router tiap modul.
- * PENANDA STRUKTUR: cari komentar [TANDA TAMBAH ...] untuk titik ekstensi.
- */
+// Daftar router utama untuk /api/v1.
 
 import { Router } from "express";
 import auth from "./auth.route";
@@ -19,4 +15,4 @@ router.use("/reports", reports);
 
 export default router;
 
-// [TANDA TAMBAH MODUL] Daftarkan router modul baru di atas baris ini.
+// Mau daftar modul baru? Tambahkan router-nya di sini.
