@@ -95,4 +95,3 @@ export const destroy = asyncHandler(async (req: Request, res: Response) => {
 	});
 });
 
-// Mau tambah handler alat musik? Taruh di sini.

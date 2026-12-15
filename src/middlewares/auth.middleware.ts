@@ -50,4 +50,3 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
 	}
 }
 
-// Mau ubah aturan autentikasi? Taruh di sini.

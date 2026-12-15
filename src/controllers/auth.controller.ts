@@ -73,4 +73,3 @@ export const listSessions = asyncHandler(async (_req: Request, res: Response) =>
    });
 });
 
-// Mau tambah handler auth? Taruh di sini.

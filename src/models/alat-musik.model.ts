@@ -61,5 +61,3 @@ export type AlatMusik = z.infer<typeof alatMusikSchema>;
 export type CreateAlatMusikDto = z.infer<typeof createAlatMusikSchema>;
 export type UpdateAlatMusikDto = z.infer<typeof updateAlatMusikSchema>;
 export type AlatMusikIdParams = z.infer<typeof alatMusikIdParamSchema>;
-
-// Mau tambah schema alat musik? Taruh di sini.

@@ -13,5 +13,3 @@ export const monthlyRevenueSummarySchema = z.object({
 });
 
 export type MonthlyRevenueSummary = z.infer<typeof monthlyRevenueSummarySchema>;
-
-// Mau tambah schema laporan? Taruh di sini.

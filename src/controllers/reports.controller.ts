@@ -14,4 +14,3 @@ export const revenueReport = asyncHandler(async (req: Request, res: Response) =>
    });
 });
 
-// Mau tambah handler laporan? Taruh di sini.

@@ -58,5 +58,3 @@ export type PublicUser = z.infer<typeof publicUserSchema>;
 export type CreateUserDto = z.infer<typeof createUserSchema>;
 export type UpdateUserDto = z.infer<typeof updateUserSchema>;
 export type UserIdParams = z.infer<typeof userIdParamSchema>;
-
-// Mau tambah schema user? Taruh di sini.

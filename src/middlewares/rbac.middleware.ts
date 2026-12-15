@@ -21,5 +21,3 @@ export function authorize(...allowedRoles: string[]) {
 		next();
 	};
 }
-
-// Mau tambah aturan role? Taruh di sini.

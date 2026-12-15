@@ -41,5 +41,3 @@ export async function deleteAlatMusik(id: number): Promise<string> {
 
 	return message;
 }
-
-// Mau tambah logika alat musik? Taruh di sini.

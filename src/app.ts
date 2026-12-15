@@ -32,5 +32,3 @@ app.listen(PORT, () => {
 });
 
 export default app;
-
-// Mau tambah middleware atau router global? Taruh di sini.

@@ -46,5 +46,3 @@ export const loginResponseSchema = z.object({
 export type RegisterDto = z.infer<typeof registerSchema>;
 export type LoginDto = z.infer<typeof loginSchema>;
 export type LoginResponse = z.infer<typeof loginResponseSchema>;
-
-// Mau tambah schema auth? Taruh di sini.

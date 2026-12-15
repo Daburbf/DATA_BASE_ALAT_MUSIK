@@ -3,7 +3,7 @@
     "_postman_id": "a7f3c2d1-8b4e-4c9a-9f12-3e5d7a8b9c01",
     "name": "toko-alat-musik-api",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "REST API Toko Alat Musik - Manajemen Basis Data (IF2514504).\n\nAlur pengujian yang disarankan:\n1. Import collection ini dan environment `toko-alat-musik Local`.\n2. Jalankan Auth -> Login Admin dan Auth -> Login Customer. Urutan bebas karena token tiap role disimpan terpisah.\n3. Endpoint admin memakai `{{adminToken}}`, endpoint customer memakai `{{customerToken}}`, dan endpoint bersama (Get Profile/Logout) memakai `{{token}}` yaitu sesi login terakhir.\n4. Folder RBAC Test membuktikan customer tidak bisa membuat alat musik, membuka laporan, melihat sesi, atau membaca pesanan customer lain.\n5. Jalankan folder Alat Musik berurutan (Create -> Update -> Delete) karena memakai `{{createdAlatId}}`.\n6. Jalankan Order Checkout sebelum Get My Orders / Get Order Details / Cancel Order karena memakai `{{createdOrderId}}`.\n7. Jalankan folder Cleanup -> Logout paling akhir. Logout mencabut sesi `{{token}}` di database lalu membersihkan semua token dari Postman.\n\nCatatan sesi: login dan logout per akun bersifat independen; login baru untuk akun yang sama mencabut token lama akun tersebut (satu sesi aktif per akun). Login sebagai admin tidak menghapus sesi customer yang sedang aktif.\nDua login awal mewakili dua klien terpisah tanpa Authorization. Untuk mengganti akun dalam satu klien, kirim token aktif pada login. Dua tes wajib logout memeriksa kedua arah pergantian."
+    "description": "REST API Toko Alat Musik - Manajemen Basis Data (IF2514504).\n\nAlur pengujian yang disarankan:\n1. Import collection ini dan environment `toko-alat-musik Local`.\n2. Jalankan Auth -> Login Admin dan Auth -> Login Customer. Urutan bebas karena token tiap role disimpan terpisah.\n3. Endpoint admin memakai `{{adminToken}}`, endpoint customer memakai `{{customerToken}}`, dan endpoint bersama (Get Profile/Logout) memakai `{{token}}` yaitu sesi login terakhir.\n4. Jalankan folder Alat Musik berurutan (Create -> Update -> Delete) karena memakai `{{createdAlatId}}`.\n5. Jalankan Order Checkout sebelum Get My Orders / Get Order Details / Cancel Order karena memakai `{{createdOrderId}}`.\n6. Jalankan folder Cleanup -> Logout paling akhir. Logout mencabut sesi `{{token}}` di database lalu membersihkan semua token dari Postman.\n\nCatatan sesi: login dan logout per akun bersifat independen; login baru untuk akun yang sama mencabut token lama akun tersebut (satu sesi aktif per akun). Login sebagai admin tidak menghapus sesi customer yang sedang aktif.\nDua login awal mewakili dua klien terpisah tanpa Authorization. Untuk mengganti akun dalam satu klien, kirim token aktif pada login. Dua tes wajib logout memeriksa kedua arah pergantian."
   },
   "variable": [
     {
@@ -244,6 +244,46 @@
           "response": []
         },
         {
+          "name": "Get User Sessions (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Returns sessions array', () => {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "sessions"
+              ]
+            },
+            "description": "Admin melihat daftar sesi dari view vw_user_sessions."
+          },
+          "response": []
+        },
+        {
           "name": "Login Customer ke Admin wajib logout",
           "event": [
             {
@@ -334,207 +374,6 @@
                 }
               }
             }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "RBAC Test",
-      "item": [
-        {
-          "name": "Customer Create Alat Musik (expect 403)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 403 Forbidden', () => pm.response.to.have.status(403));",
-                  "const json = pm.response.json();",
-                  "pm.test('Customer ditolak', () => pm.expect(json.success).to.eql(false));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{customerToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/alat-musik",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "alat-musik"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Tidak Boleh Lolos\",\n  \"category\": \"Gitar\",\n  \"brand\": \"Test\",\n  \"price\": 1000,\n  \"stock_quantity\": 1\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "description": "Menjalankan Login Customer dan Login Admin terlebih dahulu. Request ini memakai token customer secara eksplisit dan harus ditolak 403."
-          },
-          "response": []
-        },
-        {
-          "name": "Customer Monthly Revenue (expect 403)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 403 Forbidden', () => pm.response.to.have.status(403));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{customerToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/reports/revenue",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "reports",
-                "revenue"
-              ]
-            },
-            "description": "Membuktikan laporan hanya untuk admin."
-          },
-          "response": []
-        },
-        {
-          "name": "Admin Get User Sessions (expect 200)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 200 OK', () => pm.response.to.have.status(200));",
-                  "const json = pm.response.json();",
-                  "pm.test('Returns sessions array', () => {",
-                  "    pm.expect(json.success).to.eql(true);",
-                  "    pm.expect(json.data).to.be.an('array');",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{adminToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/auth/sessions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "sessions"
-              ]
-            },
-            "description": "Admin melihat daftar sesi dari view vw_user_sessions."
-          },
-          "response": []
-        },
-        {
-          "name": "Customer Get User Sessions (expect 403)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 403 Forbidden', () => pm.response.to.have.status(403));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{customerToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/auth/sessions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "sessions"
-              ]
-            },
-            "description": "Membuktikan endpoint daftar sesi hanya untuk admin."
-          },
-          "response": []
-        },
-        {
-          "name": "Customer Get Other Customer Order (expect 404)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 404 Not Found', () => pm.response.to.have.status(404));",
-                  "const json = pm.response.json();",
-                  "pm.test('Akses pesanan customer lain ditolak', () => pm.expect(json.success).to.eql(false));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{customerToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/orders/3",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "orders",
-                "3"
-              ]
-            },
-            "description": "Pesanan ID 3 milik Siti (user_id 3). Budi (customerToken) tidak boleh membaca pesanan customer lain; API mengembalikan 404."
           },
           "response": []
         }

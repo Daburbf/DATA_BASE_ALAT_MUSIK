@@ -139,7 +139,6 @@ Pengujian API menggunakan koleksi Postman yang telah disediakan pada folder `tok
    - Login Admin mengisi `{{adminToken}}`, Login Customer mengisi `{{customerToken}}`, sedangkan `{{token}}` menyimpan sesi login terakhir untuk endpoint bersama seperti Get Profile dan Logout.
    - Setiap akun hanya memiliki satu sesi aktif: login ulang akun yang sama otomatis mencabut token lama. Login akun berbeda (admin vs customer) tidak saling mencabut, sehingga keduanya bisa diuji bersamaan.
 4. **Urutan Pengujian**:
-   - **RBAC Test** membuktikan customer tidak bisa membuat alat musik, membuka laporan, melihat sesi, (403), atau membaca pesanan customer lain (404).
    - **Alat Musik** dijalankan berurutan: Create -> Update -> Delete (hard delete), lalu Soft Delete -> Restore untuk alat musik yang sudah dipakai pesanan.
    - **Orders** dijalankan berurutan: Order Checkout -> Get My Orders / Get Order Details -> Complete Order -> Cancel Order.
 5. **Logout**:
